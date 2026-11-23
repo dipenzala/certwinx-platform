@@ -184,26 +184,28 @@ export default function Services() {
             )}
           </div>
 
-          {/* Category filter chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {SERVICE_CATEGORIES.map((cat) => {
-              const active = category === cat;
-              const Icon = CATEGORY_ICONS[cat] || FileCheck;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setCategory(cat)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold tracking-wide uppercase transition-all ${
-                    active
-                      ? 'bg-blue text-white shadow-sm'
-                      : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
-                  }`}
-                >
-                  <Icon size={13} />
-                  {cat}
-                </button>
-              );
-            })}
+          {/* Category filter chips — Mobile Horizontal Scroll */}
+          <div className="w-full overflow-x-auto no-scrollbar pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-2 shrink-0 sm:flex-wrap sm:justify-center">
+              {SERVICE_CATEGORIES.map((cat) => {
+                const active = category === cat;
+                const Icon = CATEGORY_ICONS[cat] || FileCheck;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setCategory(cat)}
+                    className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold tracking-wide uppercase transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-blue text-white shadow-sm'
+                        : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
+                    }`}
+                  >
+                    <Icon size={13} />
+                    <span>{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Results count */}

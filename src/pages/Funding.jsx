@@ -225,27 +225,29 @@ export default function Funding() {
               ))}
             </div>
 
-            {/* Quick Filter Pills Row (CorporateMart Reference) */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <span className="text-xs font-bold text-muted mr-1 uppercase tracking-wider">
-                Quick filter:
-              </span>
-              {QUICK_FILTERS.map((qf) => {
-                const active = quickFilter === qf.id;
-                return (
-                  <button
-                    key={qf.id}
-                    onClick={() => handleQuickFilter(qf.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-                      active
-                        ? 'bg-blue text-white shadow-sm'
-                        : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
-                    }`}
-                  >
-                    {qf.label}
-                  </button>
-                );
-              })}
+            {/* Quick Filter Pills Row — Mobile Horizontal Scroll */}
+            <div className="w-full overflow-x-auto no-scrollbar pb-1 pt-2">
+              <div className="flex items-center gap-2 shrink-0 sm:flex-wrap">
+                <span className="text-xs font-bold text-muted mr-1 uppercase tracking-wider shrink-0">
+                  Quick filter:
+                </span>
+                {QUICK_FILTERS.map((qf) => {
+                  const active = quickFilter === qf.id;
+                  return (
+                    <button
+                      key={qf.id}
+                      onClick={() => handleQuickFilter(qf.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-blue text-white shadow-sm'
+                          : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
+                      }`}
+                    >
+                      {qf.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
           </div>

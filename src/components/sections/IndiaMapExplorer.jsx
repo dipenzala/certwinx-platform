@@ -359,31 +359,33 @@ export default function IndiaMapExplorer() {
               </div>
             )}
 
-            {/* Quick State Selector Pills */}
+            {/* Quick State Selector Pills — Smooth Horizontal Swipe on mobile, Natural wrap on sm+ */}
             {viewMode === 'policies' && (
-              <div className="flex flex-wrap gap-1.5 mb-5 max-h-[76px] overflow-y-auto pr-1">
-                {filteredStateKeys.map((key) => {
-                  const state = STATE_DATA[key];
-                  const isSelected = selectedStateKey === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => setSelectedStateKey(key)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                        isSelected
-                          ? 'bg-blue text-white shadow-xs'
-                          : 'bg-canvas text-graphite border border-line hover:border-blue/30 hover:text-ink'
-                      }`}
-                    >
-                      {state.name}
-                    </button>
-                  );
-                })}
+              <div className="w-full mb-4 overflow-x-auto pb-2 no-scrollbar sm:overflow-visible sm:pb-0">
+                <div className="flex items-center gap-1.5 shrink-0 sm:flex-wrap">
+                  {filteredStateKeys.map((key) => {
+                    const state = STATE_DATA[key];
+                    const isSelected = selectedStateKey === key;
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => setSelectedStateKey(key)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                          isSelected
+                            ? 'bg-blue text-white shadow-xs'
+                            : 'bg-canvas text-graphite border border-line hover:border-blue/30 hover:text-ink'
+                        }`}
+                      >
+                        {state.name}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
             {/* SVG Visual Canvas */}
-            <div className="relative w-full h-[360px] sm:h-[400px] flex items-center justify-center my-auto bg-canvas/30 rounded-2xl border border-line/60 overflow-hidden p-2">
+            <div className="relative w-full min-h-[320px] sm:h-[400px] flex items-center justify-center my-auto bg-canvas/30 rounded-2xl border border-line/60 overflow-hidden p-2 sm:p-3">
               
               {/* Background Geographic Grid */}
               <div className="absolute inset-0 bg-[radial-gradient(#1C83F3_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />

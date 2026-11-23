@@ -138,27 +138,39 @@ export default function SchemeComparisonTable() {
           </div>
         </RevealOnScroll>
 
-        {/* Filter Pills */}
-        <div className="flex justify-center mb-8">
-          <div className="inline-flex items-center p-1 rounded-full bg-canvas border border-line">
-            {['All', 'Grant', 'Debt', 'Tax', 'Subsidy'].map((type) => (
-              <button
-                key={type}
-                onClick={() => setFilterType(type)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                  filterType === type
-                    ? 'bg-blue text-white shadow-xs'
-                    : 'text-graphite hover:text-ink'
-                }`}
-              >
-                {type === 'All' ? 'All Schemes (6)' : `${type} Programs`}
-              </button>
-            ))}
+        {/* Filter Pills — Horizontal Scroll on mobile with safe padding, centered on desktop */}
+        <div className="w-full mb-6 sm:mb-8 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex sm:justify-center">
+            <div className="inline-flex items-center p-1 rounded-full bg-canvas border border-line shrink-0 min-w-max mx-auto sm:mx-0">
+              {['All', 'Grant', 'Debt', 'Tax', 'Subsidy'].map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setFilterType(type)}
+                  className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                    filterType === type
+                      ? 'bg-blue text-white shadow-xs'
+                      : 'text-graphite hover:text-ink'
+                  }`}
+                >
+                  {type === 'All' ? 'All Schemes (6)' : `${type} Programs`}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
+        {/* Mobile Swipe Hint */}
+        <div className="lg:hidden flex items-center justify-between text-[11px] text-muted mb-2.5 px-1">
+          <span className="font-semibold text-blue flex items-center gap-1">
+            <span>← Swipe table horizontally to compare →</span>
+          </span>
+          <span className="text-[10px] bg-blue-soft text-blue px-2 py-0.5 rounded-full font-bold">
+            {filteredSchemes.length} Schemes
+          </span>
+        </div>
+
         {/* Responsive Comparison Table Container */}
-        <div className="bg-canvas border border-line rounded-3xl p-4 sm:p-6 shadow-sm overflow-x-auto">
+        <div className="bg-canvas border border-line rounded-3xl p-3 sm:p-6 shadow-sm overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[960px]">
             <thead>
               <tr className="border-b border-line bg-white">

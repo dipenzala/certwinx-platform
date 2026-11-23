@@ -200,24 +200,26 @@ export default function Schemes() {
             )}
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-            {SUPPORT_TYPES.map((t) => {
-              const active = supportType === t.value;
-              return (
-                <button
-                  key={t.value}
-                  onClick={() => setSupportType(t.value)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all ${
-                    active
-                      ? 'bg-blue text-white shadow-sm'
-                      : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
+          {/* Filter Pills — Mobile Horizontal Safe Scroll, Desktop Centered */}
+          <div className="w-full mb-10 overflow-x-auto no-scrollbar pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-2 shrink-0 sm:flex-wrap sm:justify-center">
+              {SUPPORT_TYPES.map((t) => {
+                const active = supportType === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    onClick={() => setSupportType(t.value)}
+                    className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-blue text-white shadow-sm'
+                        : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Grid */}

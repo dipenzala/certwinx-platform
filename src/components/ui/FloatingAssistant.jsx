@@ -486,19 +486,19 @@ Please connect me with a Senior Statutory Analyst.`;
       {/* ============ FLOATING LAUNCHER BUTTON (Collapsed Default) ============ */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-deepblue text-white shadow-xl hover:bg-blue hover:shadow-2xl hover:scale-103 transition-all duration-200 border border-white/20 cursor-pointer min-h-[44px]"
+        className="group flex items-center justify-center gap-2.5 w-11 h-11 lg:w-auto px-0 lg:px-4 py-0 lg:py-2.5 rounded-full bg-deepblue text-white shadow-xl hover:bg-blue hover:shadow-2xl hover:scale-103 transition-all duration-200 border border-white/20 cursor-pointer min-h-[44px]"
         aria-label="Toggle CertWinX Statutory Advisory Assistant"
         aria-expanded={isOpen}
       >
-        <span className="relative flex h-2.5 w-2.5">
+        <span className="relative h-2.5 w-2.5 shrink-0 hidden lg:inline-flex">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky opacity-75" />
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky" />
         </span>
-        <span className="text-xs font-bold tracking-wide">
+        <span className="text-xs font-bold tracking-wide hidden lg:inline">
           {isOpen ? 'Close Advisory Desk' : 'Advisory Desk | Need Help?'}
         </span>
-        <div className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-white/25 transition-colors">
-          <MessageCircle size={12} className="text-sky" />
+        <div className="w-6 h-6 lg:w-5 lg:h-5 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-white/25 transition-colors">
+          {isOpen ? <X size={14} className="text-sky" /> : <MessageCircle size={14} className="text-sky" />}
         </div>
       </button>
 

@@ -8,9 +8,20 @@ export default function CustomCursor() {
   const [hasMoved, setHasMoved] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setEnabled(true);
+    const checkSupported = () => {
+      if (window.innerWidth < 1024) return false;
+      if (window.matchMedia('(pointer: coarse)').matches) return false;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      return true;
+    };
+
+    const updateStatus = () => {
+      setEnabled(checkSupported());
+    };
+
+    updateStatus();
+    window.addEventListener('resize', updateStatus);
+    return () => window.removeEventListener('resize', updateStatus);
   }, []);
 
   useEffect(() => {
@@ -89,7 +100,7 @@ export default function CustomCursor() {
       {/* Outer Ring — High contrast dual-halo so it is always 100% visible on light AND dark */}
       <div
         ref={ringRef}
-        className={`pointer-events-none fixed top-0 left-0 z-[9998] w-8 h-8 rounded-full ${
+        className={`pointer-events-none fixed top-0 left-0 z-[9998] w-8 h-8 rounded-full hidden lg:block ${
           hasMoved ? 'visible' : 'invisible'
         }`}
         style={{
@@ -101,7 +112,7 @@ export default function CustomCursor() {
       {/* Center Dot — High contrast dual-halo so it never disappears on any section */}
       <div
         ref={dotRef}
-        className={`pointer-events-none fixed top-0 left-0 z-[9999] w-2 h-2 rounded-full ${
+        className={`pointer-events-none fixed top-0 left-0 z-[9999] w-2 h-2 rounded-full hidden lg:block ${
           hasMoved ? 'visible' : 'invisible'
         }`}
         style={{

@@ -181,6 +181,29 @@ export default function ProcessPinned() {
           </div>
         </div>
 
+        {/* ============ MOBILE STAGE STEPPER PILLS (Instant 1-tap switching) ============ */}
+        <div className="lg:hidden mt-8 mb-6 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4">
+          <div className="flex items-center gap-2 shrink-0">
+            {STAGES.map((s, i) => {
+              const active = activeStage === i;
+              return (
+                <button
+                  key={s.step}
+                  onClick={() => setActiveStage(i)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                    active
+                      ? 'bg-blue text-white shadow-xs'
+                      : 'bg-white border border-line text-graphite hover:text-ink'
+                  }`}
+                >
+                  <span className={`text-[10px] font-mono ${active ? 'text-white' : 'text-blue'}`}>{s.step}</span>
+                  <span>{s.short}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* ============ ACTIVE STAGE HERO CARD ============ */}
         <div className="bg-white border border-line rounded-3xl p-6 sm:p-8 lg:p-12 shadow-sm transition-all duration-300 mb-12">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">

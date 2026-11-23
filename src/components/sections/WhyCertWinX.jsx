@@ -132,31 +132,35 @@ export default function WhyCertWinX() {
           align="center"
         />
 
-        {/* View Switcher Tabs */}
-        <div className="flex justify-center mt-10 mb-12">
-          <div className="inline-flex items-center p-1.5 rounded-full bg-white border border-line shadow-sm">
-            <button
-              onClick={() => setActiveTab('methodology')}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
-                activeTab === 'methodology'
-                  ? 'bg-blue text-white shadow-sm'
-                  : 'text-graphite hover:text-ink'
-              }`}
-            >
-              <Layers size={14} />
-              <span>7-Step Working Methodology</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('pillars')}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
-                activeTab === 'pillars'
-                  ? 'bg-blue text-white shadow-sm'
-                  : 'text-graphite hover:text-ink'
-              }`}
-            >
-              <Shield size={14} />
-              <span>Advisory Principles (6 Pillars)</span>
-            </button>
+        {/* View Switcher Tabs — Mobile Horizontal Safe Scroll, Desktop Centered */}
+        <div className="w-full mt-8 sm:mt-10 mb-8 sm:mb-12 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex sm:justify-center">
+            <div className="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-white border border-line shadow-xs shrink-0 min-w-max mx-auto sm:mx-0">
+              <button
+                onClick={() => setActiveTab('methodology')}
+                className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'methodology'
+                    ? 'bg-blue text-white shadow-sm'
+                    : 'text-graphite hover:text-ink'
+                }`}
+              >
+                <Layers size={13} className="sm:hidden" />
+                <Layers size={14} className="hidden sm:block" />
+                <span>7-Step Working Methodology</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('pillars')}
+                className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeTab === 'pillars'
+                    ? 'bg-blue text-white shadow-sm'
+                    : 'text-graphite hover:text-ink'
+                }`}
+              >
+                <Shield size={13} className="sm:hidden" />
+                <Shield size={14} className="hidden sm:block" />
+                <span>Advisory Principles (6 Pillars)</span>
+              </button>
+            </div>
           </div>
         </div>
 

@@ -215,32 +215,34 @@ export default function Tools() {
       <section className="py-16 lg:py-24 bg-white border-b border-line">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           
-          {/* Tool Selector Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-14">
-            {[
-              { id: 'structure', label: 'Structure Comparison', icon: Scale },
-              { id: 'msme', label: 'MSME Classification', icon: Award },
-              { id: 'runway', label: 'Runway Calculator', icon: Calculator },
-              { id: 'checklist', label: 'Document Checklist', icon: FileText },
-              { id: 'calendar', label: 'Compliance Calendar', icon: Calendar },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-blue text-white shadow-sm shadow-blue/20 scale-102'
-                      : 'bg-canvas text-graphite border border-line hover:border-blue/40 hover:text-ink'
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* Tool Selector Tabs — Scrollable on mobile, flex on desktop */}
+          <div className="w-full mb-10 sm:mb-14 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-2 shrink-0 sm:flex-wrap sm:justify-center">
+              {[
+                { id: 'structure', label: 'Structure Comparison', icon: Scale },
+                { id: 'msme', label: 'MSME Classification', icon: Award },
+                { id: 'runway', label: 'Runway Calculator', icon: Calculator },
+                { id: 'checklist', label: 'Document Checklist', icon: FileText },
+                { id: 'calendar', label: 'Compliance Calendar', icon: Calendar },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-blue text-white shadow-sm shadow-blue/20 scale-102'
+                        : 'bg-canvas text-graphite border border-line hover:border-blue/40 hover:text-ink'
+                    }`}
+                  >
+                    <Icon size={14} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* ================= TOOL 1: STRUCTURE COMPARISON ================= */}
