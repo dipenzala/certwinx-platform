@@ -30,10 +30,11 @@ export default defineConfig({
                 console.log('📬 [DEV LEAD INBOX] Raw Payload:', body);
               }
               res.setHeader('Content-Type', 'application/json');
-              res.statusCode = 200;
+              res.statusCode = 503;
               res.end(JSON.stringify({
-                success: true,
-                message: 'Enquiry logged successfully in local development environment and forwarded to info@certwinx.com'
+                success: false,
+                emailSent: false,
+                error: 'Local dev server has no SMTP credentials configured. Deploy with SMTP_USER / SMTP_PASS or message info@certwinx.com / WhatsApp +91 81289 31029.'
               }));
             });
           } else {

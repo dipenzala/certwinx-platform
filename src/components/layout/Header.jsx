@@ -286,14 +286,6 @@ export default function Header({ onMenuToggle }) {
               </button>
 
               <Link
-                to="/client/login"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs font-medium text-silver hover:text-ice hover:border-white/30 transition-colors whitespace-nowrap"
-              >
-                <User size={13} />
-                <span>Client Login</span>
-              </Link>
-
-              <Link
                 to="/contact"
                 className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-gradient text-white text-xs font-semibold shadow-glow hover:opacity-95 transition-opacity whitespace-nowrap"
               >
