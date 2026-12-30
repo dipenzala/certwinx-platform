@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { ArrowUpRight, Compass, FlaskConical, Flame, ArrowDown } from 'lucide-react';
 import MechanicalX from '../models/MechanicalX';
@@ -38,7 +39,40 @@ function NebulaSky({ pointer, fade = 1 }) {
   );
 }
 
-function WaterFloor({ pointer, opacity = 1 }) {
+function DistantOrbitalRig({ opacity = 1 }) {
+  const ref = useRef();
+  useFrame((state) => {
+    if (ref.current) ref.current.rotation.z = state.clock.getElapsedTime() * 0.03;
+  });
+  return (
+    <group ref={ref} position={[0.4, 0.35, -4.4]} visible={opacity > 0.04}>
+      <mesh rotation={[0.24, 0.16, 0]}>
+        <torusGeometry args={[4.2, 0.035, 10, 120]} />
+        <meshStandardMaterial color="#64D8FF" emissive="#005FFF" emissiveIntensity={0.55} metalness={0.95} roughness={0.18} transparent opacity={0.45 * opacity} />
+      </mesh>
+      <mesh rotation={[-0.3, 0.25, 0.5]}>
+        <torusGeometry args={[5.1, 0.018, 8, 120]} />
+        <meshBasicMaterial color="#00E5FF" transparent opacity={0.28 * opacity} />
+      </mesh>
+      {/* Subtle Volumetric Light Shafts */}
+      {[-0.42, 0.0, 0.42].map((ang, i) => (
+        <mesh key={i} position={[0, 1.8, 0.6]} rotation={[0, 0, ang]}>
+          <coneGeometry args={[1.5 + i * 0.3, 10, 20, 1, true]} />
+          <meshBasicMaterial
+            color={i === 1 ? '#00E5FF' : '#005FFF'}
+            transparent
+            opacity={0.055 * opacity}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function WaterFloor({ pointer, opacity = 1, pulse = 0 }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -53,11 +87,19 @@ function WaterFloor({ pointer, opacity = 1 }) {
   useFrame((state) => {
     mat.uniforms.uTime.value = state.clock.getElapsedTime();
     mat.uniforms.uPointer.value.lerp(new THREE.Vector2(pointer.x, -pointer.y), 0.08);
+    mat.uniforms.uPulse.value = THREE.MathUtils.lerp(mat.uniforms.uPulse.value, 0.2 + pulse * 0.9, 0.09);
   });
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.7, 0]} material={mat} visible={opacity > 0.02}>
-      <planeGeometry args={[28, 18, 84, 64]} />
-    </mesh>
+    <group visible={opacity > 0.02}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.7, 0]} material={mat}>
+        <planeGeometry args={[30, 20, 96, 72]} />
+      </mesh>
+      {/* Glowing Reflection Core Pool Directly Beneath Mechanical X */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, -1.68, 0]}>
+        <circleGeometry args={[2.35, 48]} />
+        <meshBasicMaterial color="#00A8FF" transparent opacity={0.14 * opacity} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -140,14 +182,15 @@ function EnergyTunnel({ opacity = 0 }) {
 
 function MiniDigitalCity({ opacity = 0 }) {
   const meshRef = useRef();
+  const trafficRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const towers = useMemo(() => {
     const arr = [];
     for (let i = 0; i < 64; i++) {
       const gx = (i % 8) - 3.5;
       const gz = Math.floor(i / 8) - 3.5;
-      if (Math.abs(gx) < 1 && Math.abs(gz) < 1) continue;
-      const h = 1.0 + Math.abs(Math.sin(i * 1.7)) * 4.4;
+      if (Math.abs(gx) < 0.8 && Math.abs(gz) < 0.8) continue;
+      const h = 1.0 + Math.abs(Math.sin(i * 1.7)) * 4.6;
       arr.push({ x: gx * 1.55, z: gz * 1.55 - 2.0, h, w: 0.72 + (i % 3) * 0.14 });
     }
     return arr;
@@ -164,18 +207,37 @@ function MiniDigitalCity({ opacity = 0 }) {
     meshRef.current.instanceMatrix.needsUpdate = true;
   }, [towers, dummy]);
 
+  useFrame((state) => {
+    if (!trafficRef.current) return;
+    const t = state.clock.getElapsedTime();
+    const kids = trafficRef.current.children;
+    for (let i = 0; i < kids.length; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      kids[i].position.x = (((t * (1.8 + (i % 3) * 0.5) * dir + i * 2.4) % 14) + 14) % 14 - 7;
+    }
+  });
+
   return (
     <group visible={opacity > 0.02}>
       <instancedMesh ref={meshRef} args={[null, null, towers.length]}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="#0A2246" emissive="#008CFF" emissiveIntensity={0.72} metalness={0.85} roughness={0.22} transparent opacity={Math.max(0.05, opacity)} />
+        <meshStandardMaterial color="#0A2246" emissive="#008CFF" emissiveIntensity={0.68} metalness={0.88} roughness={0.2} transparent opacity={Math.max(0.05, opacity)} />
       </instancedMesh>
+      {/* Autonomous Flying Data Vehicles Along City Corridors */}
+      <group ref={trafficRef}>
+        {[-1.5, -0.3, 0.9, 1.8, 2.5].map((y, i) => (
+          <mesh key={i} position={[0, y - 1.2, -3.5 + (i % 3) * 1.4]}>
+            <boxGeometry args={[0.45, 0.04, 0.08]} />
+            <meshBasicMaterial color={i % 2 === 0 ? '#00E5FF' : '#DDEBFF'} />
+          </mesh>
+        ))}
+      </group>
       <gridHelper args={[28, 28, '#00E5FF', '#0A2850']} position={[0, -2.6, -2]} />
     </group>
   );
 }
 
-function SingularityRig({ progress, pointer, melt, isMobile }) {
+function SingularityRig({ progress, pointer, melt, pulse, isMobile }) {
   const { camera } = useThree();
   const xGroupRef = useRef();
 
@@ -218,21 +280,31 @@ function SingularityRig({ progress, pointer, melt, isMobile }) {
     <>
       <color attach="background" args={['#02040a']} />
       <fog attach="fog" args={['#02040a', 14, 36]} />
-      <ambientLight intensity={0.48} />
-      <directionalLight position={[5, 7, 5]} intensity={2.4} color="#DDEBFF" />
-      <directionalLight position={[-5, 2, -2]} intensity={1.4} color="#00A8FF" />
-      <pointLight position={[0, 0.4, 2.5]} intensity={2.2 + explosion * 2.0} color="#00E5FF" distance={10} />
+
+      {/* Procedural Studio Softbox Environment Map — Instant Mirror-Chrome PBR Reflections */}
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={3.2} position={[6, 7, 6]} rotation={[-0.6, 0.7, 0]} scale={[10, 4, 1]} color="#FFFFFF" />
+        <Lightformer form="rect" intensity={2.6} position={[-7, 3, -2]} rotation={[0, Math.PI / 2.2, 0]} scale={[8, 6, 1]} color="#00A8FF" />
+        <Lightformer form="ring" intensity={2.2} position={[0, 8, -4]} rotation={[Math.PI / 2, 0, 0]} scale={10} color="#00E5FF" />
+        <Lightformer form="rect" intensity={1.4} position={[0, -5, 4]} rotation={[-Math.PI / 2, 0, 0]} scale={[12, 8, 1]} color="#003E80" />
+      </Environment>
+
+      <ambientLight intensity={0.42} />
+      <directionalLight position={[5, 7, 5]} intensity={2.6} color="#FFFFFF" />
+      <directionalLight position={[-5, 2, -2]} intensity={1.5} color="#00A8FF" />
+      <pointLight position={[0, 0.4, 2.5]} intensity={2.4 + explosion * 2.2 + pulse * 2.0} color="#00E5FF" distance={11} />
 
       <NebulaSky pointer={pointer} fade={1 - cityOpacity * 0.6} />
       <StarField count={isMobile ? 550 : 1200} progress={progress} />
+      <DistantOrbitalRig opacity={1 - cityOpacity * 0.85} />
 
       {xVisible && (
         <group ref={xGroupRef} position={[xOffset, 0.25, 0]} scale={isMobile ? 0.72 : 0.96}>
-          <MechanicalX explosion={explosion} pointer={pointer} melt={melt} />
+          <MechanicalX explosion={explosion} pointer={pointer} melt={melt + pulse * 0.45} />
         </group>
       )}
 
-      <WaterFloor pointer={pointer} opacity={waterOpacity} />
+      <WaterFloor pointer={pointer} opacity={waterOpacity} pulse={pulse} />
       <BlackHoleLens opacity={blackHoleOpacity} scale={1 + smooth(0.50, 0.74, progress) * 1.15} />
       <EnergyTunnel opacity={tunnelOpacity} />
       <MiniDigitalCity opacity={cityOpacity} />
@@ -256,6 +328,12 @@ export default function SingularityHeroSequence() {
   const [progress, setProgress] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [melt, setMelt] = useState(0.24);
+  const [pulse, setPulse] = useState(0);
+
+  const triggerPulse = () => {
+    setPulse(1);
+    setTimeout(() => setPulse(0), 650);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -315,6 +393,7 @@ export default function SingularityHeroSequence() {
     <section
       ref={trackRef}
       onMouseMove={handleMove}
+      onClick={triggerPulse}
       className={`relative w-full bg-[#02040a] ${isMobile ? 'h-[210vh]' : 'h-[360vh]'}`}
       aria-label="Project Singularity — Scroll-Controlled 3D Hero Journey"
     >
@@ -324,7 +403,7 @@ export default function SingularityHeroSequence() {
           <WebGLBoundary fallback={<StaticShowcaseFallback title="CertWinX Mechanical X" />}>
             <Suspense fallback={<div className="w-full h-full bg-[#02040a]" />}>
               <Canvas dpr={isMobile ? [1, 1.35] : [1, 1.8]} camera={{ position: [-0.6, 0.35, 5.7], fov: 42 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-                <SingularityRig progress={progress} pointer={pointer} melt={melt} isMobile={isMobile} />
+                <SingularityRig progress={progress} pointer={pointer} melt={melt} pulse={pulse} isMobile={isMobile} />
               </Canvas>
             </Suspense>
           </WebGLBoundary>
