@@ -1,484 +1,216 @@
-import { useState } from 'react';
-import BackButton from '../components/ui/BackButton';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  FileCheck,
-  Clock,
-  ChevronDown,
-  Sparkles,
-  ShieldCheck,
-  Landmark,
-  Building2,
-  Award,
-  TrendingUp,
-  Percent,
-  Users,
-  Briefcase,
-  MessageCircle,
-  Check,
-} from 'lucide-react';
-import RevealOnScroll from '../components/motion/RevealOnScroll';
-import MagneticButton from '../components/motion/MagneticButton';
-import LeadForm from '../components/ui/LeadForm';
-import CertificateTicker from '../components/sections/CertificateTicker';
-import { SERVICES, getServiceBySlug } from '../data/services';
-import { getWhatsAppLink } from '../lib/constants';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, MessageCircle, ChevronDown } from 'lucide-react';
+import { FEATURED_SERVICES, SERVICE_CATEGORIES, PACKAGES } from '../data/catalog';
+import { CONCEPT_PORTFOLIO } from '../data/content';
+import { formatINR, getWhatsAppLink } from '../lib/constants';
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  const service = getServiceBySlug(slug);
-  const [openFaq, setOpenFaq] = useState(null);
+  const service = FEATURED_SERVICES.find((s) => s.slug === slug);
 
-  if (!service) return <Navigate to="/services" replace />;
+  if (!service) {
+    // Graceful fallback if user visits a category slug under /services/:slug
+    const cat = SERVICE_CATEGORIES.find((c) => c.slug === slug);
+    if (cat) {
+      return (
+        <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <Link to="/services" className="inline-flex items-center gap-1.5 text-xs text-cyanx mb-6 hover:underline">
+              <ArrowLeft size={14} /> Back to Services
+            </Link>
+            <h1 className="font-display text-display-lg font-bold text-ice">{cat.name}</h1>
+            <p className="text-base text-silver mt-3 max-w-2xl">{cat.description}</p>
+            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {cat.items.map((item) => (
+                <Link
+                  key={item}
+                  to={`/contact?service=${encodeURIComponent(item)}`}
+                  className="p-4 rounded-2xl surface-metallic hover:border-cyanx/40 text-sm text-ice flex items-center justify-between"
+                >
+                  <span>{item}</span>
+                  <ArrowUpRight size={14} className="text-cyanx shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
 
-  const related = SERVICES.filter(
-    (s) => s.category === service.category && s.slug !== service.slug
-  ).slice(0, 4);
+    return (
+      <div className="min-h-screen bg-[#030712] text-ice pt-36 pb-20 text-center px-6">
+        <h1 className="font-display text-3xl font-bold">Service not found or still in draft</h1>
+        <p className="text-sm text-slatex mt-3 max-w-md mx-auto">
+          We only publish original, approved service scopes. Explore all 12 categories or contact us for a custom requirement.
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link to="/services" className="px-6 py-3 rounded-full bg-brand-gradient text-white text-sm font-semibold">
+            Browse Services
+          </Link>
+          <Link to="/contact" className="px-6 py-3 rounded-full border border-white/20 text-sm text-ice">
+            Request Quote
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const relatedPkg = PACKAGES.find((p) => p.slug === service.relatedPackageSlug);
 
   return (
-    <>
+    <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-20">
       <Helmet>
-        <title>{service.name} — Regulatory Execution Scope | CertWinX</title>
+        <title>{service.name} — CertWinX</title>
         <meta name="description" content={service.short} />
+        <link rel="canonical" href={`https://www.certwinx.com/services/${service.slug}`} />
       </Helmet>
 
-      {/* ============ HERO (Enterprise Light-Blue) ============ */}
-      <section className="relative pt-36 lg:pt-44 pb-16 bg-canvas border-b border-line overflow-hidden">
-        {/* Ambient atmospheric glows */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-blue/5 blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-sky/20 blur-[120px]" />
-        </div>
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div>
+          <Link to="/services" className="inline-flex items-center gap-1.5 text-xs text-cyanx mb-5 hover:underline">
+            <ArrowLeft size={14} /> All Services
+          </Link>
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8 space-y-4">
+              <span className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-cyanx">
+                Timeline: {service.timeline} · Starting {service.priceLabel}
+              </span>
+              <h1 className="font-display text-display-lg font-bold text-ice">{service.name}</h1>
+              <p className="text-base text-silver leading-relaxed max-w-2xl">{service.short}</p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  to={`/contact?service=${encodeURIComponent(service.name)}`}
+                  className="px-6 py-3 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glow inline-flex items-center gap-2"
+                >
+                  Get Quotation <ArrowUpRight size={15} />
+                </Link>
+                <a
+                  href={getWhatsAppLink(service.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold inline-flex items-center gap-2"
+                >
+                  <MessageCircle size={15} /> WhatsApp Inquiry
+                </a>
+                <Link
+                  to="/cost-calculator"
+                  className="px-5 py-3 rounded-full border border-white/20 text-sm text-ice hover:bg-white/5"
+                >
+                  Cost Calculator
+                </Link>
+              </div>
+            </div>
 
-        <div className="relative max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="mb-6">
-            <BackButton label="Back to Services Directory" />
-          </div>
-
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* LEFT — Content */}
-            <div className="lg:col-span-8">
-              <RevealOnScroll>
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue/10 border border-blue/20 text-[10px] font-bold tracking-[0.2em] text-blue uppercase mb-5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue animate-pulse" />
-                  {service.category} Advisory
-                </span>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={0.1}>
-                <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink text-balance mb-6">
-                  {service.name}
-                </h1>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={0.2}>
-                <p className="text-base sm:text-lg text-graphite leading-relaxed max-w-3xl mb-8">
-                  {service.description}
+            {relatedPkg && (
+              <div className="lg:col-span-4 rounded-3xl surface-metallic p-6">
+                <span className="font-mono-tech text-[10px] uppercase text-cyanx">Related Proposal</span>
+                <h2 className="font-display text-xl font-bold text-ice mt-1">{relatedPkg.name}</h2>
+                <p className="font-display text-2xl font-bold text-cyanx-soft mt-3">
+                  {relatedPkg.basePrice ? `${formatINR(relatedPkg.basePrice)}${relatedPkg.priceSuffix}` : 'Custom Quote'}
                 </p>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={0.3}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <MagneticButton to="/eligibility" variant="primary" size="lg">
-                    Check Eligibility <ArrowUpRight size={15} />
-                  </MagneticButton>
-                  <MagneticButton
-                    href={getWhatsAppLink(service.name)}
-                    variant="whatsapp"
-                    size="lg"
-                  >
-                    <MessageCircle size={15} /> WhatsApp Desk
-                  </MagneticButton>
-                </div>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={0.4}>
-                <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <QuickFact
-                    icon={Clock}
-                    label="Timeline"
-                    value={service.timeline.split('(')[0].trim()}
-                  />
-                  <QuickFact
-                    icon={FileCheck}
-                    label="Documents"
-                    value={`${service.documents.length} Items Checklist`}
-                  />
-                  <QuickFact
-                    icon={TrendingUp}
-                    label="Process Steps"
-                    value={`${service.process.length} Execution Steps`}
-                  />
-                </div>
-              </RevealOnScroll>
-
-              {/* ============ GENUINE OPERATIONAL METRICS ============ */}
-              <RevealOnScroll delay={0.5}>
-                <div className="mt-10 pt-8 border-t border-line">
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <StatBlock
-                      value="100%"
-                      label="Procedural Guidance"
-                      sub="Step-by-step documentation"
-                    />
-                    <StatBlock
-                      value="18+"
-                      label="Mapped Schemes"
-                      sub="Aligned opportunities"
-                      highlight
-                    />
-                    <StatBlock
-                      value="28+"
-                      label="States Coverage"
-                      sub="Pan-India operations"
-                    />
-                    <StatBlock
-                      value="24h"
-                      label="Inquiry SLA"
-                      sub="Direct advisory desk"
-                      highlight
-                    />
-                  </div>
-                </div>
-              </RevealOnScroll>
-            </div>
-
-            {/* RIGHT — Service At A Glance card */}
-            <div className="lg:col-span-4">
-              <RevealOnScroll delay={0.3}>
-                <div className="bg-white border border-line rounded-3xl p-6 lg:p-7 shadow-sm">
-                  <div className="flex items-center gap-2 mb-5 pb-4 border-b border-line">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue animate-pulse" />
-                    <span className="text-[10px] font-bold tracking-[0.2em] text-blue uppercase">
-                      Service Scope At A Glance
-                    </span>
-                  </div>
-
-                  <div className="space-y-3.5">
-                    <Row label="Category" value={service.category} />
-                    <Row
-                      label="Typical Timeline"
-                      value={service.timeline.split('(')[0].trim()}
-                    />
-                    <Row
-                      label="Required Documents"
-                      value={`${service.documents.length} statutory files`}
-                    />
-                  </div>
-
-                  <div className="mt-6 pt-5 border-t border-line space-y-2.5">
-                    {[
-                      'Transparent Regulatory Guidance',
-                      'Dedicated Account Advisory',
-                      'Scrutiny & Filing Audit Support',
-                    ].map((item, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-2 text-xs font-medium text-graphite"
-                      >
-                        <Check
-                          size={13}
-                          className="text-blue shrink-0"
-                          strokeWidth={2.5}
-                        />
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 p-4 rounded-2xl bg-canvas border border-line">
-                    <p className="text-[11px] text-graphite leading-relaxed">
-                      <strong className="text-ink font-semibold">Statutory Note:</strong>{' '}
-                      CertWinX provides professional documentation and filing assistance. Sanctions and approvals remain subject to relevant authority discretion.
-                    </p>
-                  </div>
-                </div>
-              </RevealOnScroll>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ CERTIFICATE TICKER — 80-IAC only ============ */}
-      {slug === 'section-80-iac' && <CertificateTicker />}
-
-      {/* ============ MAIN CONTENT ============ */}
-      <section className="relative py-16 lg:py-24 bg-canvas">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12">
-            
-            {/* LEFT — Main Content */}
-            <div className="lg:col-span-8 space-y-12">
-              <ContentBlock
-                icon={Users}
-                eyebrow="Target Audience"
-                title="Who is this service designed for?"
-                items={service.whoIsItFor}
-              />
-
-              <ContentBlock
-                icon={ShieldCheck}
-                eyebrow="Prerequisites"
-                title="Eligibility & Baseline Requirements"
-                items={service.eligibility}
-              />
-
-              <ContentBlock
-                icon={Award}
-                eyebrow="Deliverables"
-                title="Key Deliverables & Business Value"
-                items={service.benefits}
-                tone="green"
-              />
-
-              {/* Documents Required */}
-              <div>
-                <RevealOnScroll>
-                  <div className="mb-6">
-                    <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-blue uppercase mb-2">
-                      <span className="w-5 h-px bg-blue" />
-                      Preparation Checklist
-                    </span>
-                    <h2 className="font-display text-2xl lg:text-3xl font-bold text-ink leading-tight flex items-center gap-3">
-                      <FileCheck size={24} className="text-blue" />
-                      Required Documentation
-                    </h2>
-                  </div>
-                </RevealOnScroll>
-
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {service.documents.map((doc, i) => (
-                    <RevealOnScroll key={i} delay={i * 0.04}>
-                      <div className="flex items-start gap-3 bg-white border border-line rounded-2xl p-4 shadow-sm">
-                        <span className="shrink-0 w-7 h-7 rounded-lg bg-blue/10 border border-blue/20 flex items-center justify-center text-[10px] font-bold text-blue tabular">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <span className="text-sm font-medium text-graphite leading-relaxed pt-0.5">
-                          {doc}
-                        </span>
-                      </div>
-                    </RevealOnScroll>
+                <ul className="mt-4 space-y-2 text-xs text-silver">
+                  {relatedPkg.features.slice(0, 5).map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <CheckCircle2 size={13} className="text-cyanx shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
+                <Link
+                  to={`/packages/${relatedPkg.slug}`}
+                  className="mt-5 block w-full py-2.5 rounded-full bg-white/10 hover:bg-[#008CFF] text-center text-xs font-semibold text-ice transition-colors"
+                >
+                  View Package Details
+                </Link>
               </div>
-
-              {/* Process */}
-              <div>
-                <RevealOnScroll>
-                  <div className="mb-6">
-                    <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-blue uppercase mb-2">
-                      <span className="w-5 h-px bg-blue" />
-                      Workflow Architecture
-                    </span>
-                    <h2 className="font-display text-2xl lg:text-3xl font-bold text-ink leading-tight flex items-center gap-3">
-                      <TrendingUp size={24} className="text-blue" />
-                      Our Advisory Execution Process
-                    </h2>
-                  </div>
-                </RevealOnScroll>
-
-                <div className="space-y-3">
-                  {service.process.map((step, i) => {
-                    const isObj = typeof step === 'object' && step !== null;
-                    const title = isObj ? step.title : step;
-                    const desc = isObj ? step.desc : null;
-                    const stepNum = isObj && step.step ? step.step : String(i + 1).padStart(2, '0');
-
-                    return (
-                      <RevealOnScroll key={i} delay={i * 0.04}>
-                        <div className="flex items-start gap-4 bg-white border border-line rounded-2xl p-5 shadow-sm">
-                          <span className="shrink-0 font-display text-2xl font-bold text-blue/30 tabular">
-                            {stepNum}
-                          </span>
-                          <div className="pt-0.5">
-                            <h4 className="text-sm font-bold text-ink leading-tight">
-                              {title}
-                            </h4>
-                            {desc && (
-                              <p className="text-xs sm:text-sm text-graphite leading-relaxed mt-1">
-                                {desc}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </RevealOnScroll>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Timeline card (Enterprise Deep Blue) */}
-              <RevealOnScroll>
-                <div className="bg-gradient-to-br from-deepblue to-[#0e275c] text-white rounded-3xl p-6 lg:p-8 relative overflow-hidden shadow-md">
-                  <div className="relative flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                      <Clock size={22} className="text-sky" strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-[0.25em] text-sky uppercase mb-1">
-                        Estimated Statutory Timeline
-                      </p>
-                      <p className="text-lg font-bold text-white mb-2">
-                        {service.timeline}
-                      </p>
-                      <p className="text-xs text-white/70 leading-relaxed">
-                        Actual turnaround times may vary depending on ministry portal loads and applicant documentation completeness.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </RevealOnScroll>
-
-              {/* FAQ */}
-              {service.faq?.length > 0 && (
-                <div>
-                  <RevealOnScroll>
-                    <div className="mb-6">
-                      <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-blue uppercase mb-2">
-                        <span className="w-5 h-px bg-blue" />
-                        Common Questions
-                      </span>
-                      <h2 className="font-display text-2xl lg:text-3xl font-bold text-ink leading-tight">
-                        Frequently Asked Questions
-                      </h2>
-                    </div>
-                  </RevealOnScroll>
-
-                  <div className="space-y-3">
-                    {service.faq.map((f, i) => (
-                      <RevealOnScroll key={i} delay={i * 0.04}>
-                        <div className="bg-white border border-line rounded-2xl overflow-hidden shadow-sm">
-                          <button
-                            onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                            className="w-full flex items-center justify-between gap-4 p-5 text-left group"
-                          >
-                            <span className="font-display text-sm font-bold text-ink group-hover:text-blue transition-colors">
-                              {f.q}
-                            </span>
-                            <ChevronDown
-                              size={16}
-                              className={`text-muted shrink-0 transition-all duration-300 ${
-                                openFaq === i ? 'rotate-180 text-blue' : ''
-                              }`}
-                            />
-                          </button>
-                          {openFaq === i && (
-                            <div className="px-5 pb-5 pt-1 text-xs text-graphite leading-relaxed border-t border-line/60">
-                              {f.a}
-                            </div>
-                          )}
-                        </div>
-                      </RevealOnScroll>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* RIGHT — Sticky Sidebar Lead Form */}
-            <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-28 space-y-6">
-                <LeadForm context={`Service: ${service.name}`} compact />
-
-                {related.length > 0 && (
-                  <div className="bg-white border border-line rounded-2xl p-6 shadow-sm">
-                    <p className="text-[10px] tracking-[0.2em] text-blue font-bold uppercase mb-4">
-                      Related in {service.category}
-                    </p>
-                    <ul className="space-y-3">
-                      {related.map((r) => (
-                        <li key={r.slug}>
-                          <Link
-                            to={`/services/${r.slug}`}
-                            className="text-xs font-semibold text-graphite hover:text-blue transition-colors block line-clamp-1"
-                          >
-                            → {r.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-
+            )}
           </div>
         </div>
-      </section>
-    </>
-  );
-}
 
-function QuickFact({ icon: Icon, label, value }) {
-  return (
-    <div className="p-3.5 bg-white border border-line rounded-2xl shadow-sm">
-      <div className="flex items-center gap-2 mb-1">
-        <Icon size={14} className="text-blue" />
-        <span className="text-[10px] font-bold tracking-wider text-muted uppercase">
-          {label}
-        </span>
-      </div>
-      <p className="text-xs font-bold text-ink truncate">{value}</p>
-    </div>
-  );
-}
-
-function StatBlock({ value, label, sub, highlight }) {
-  return (
-    <div className={`p-4 rounded-2xl border ${highlight ? 'bg-blue/5 border-blue/20' : 'bg-white border-line'}`}>
-      <span className={`font-display text-2xl font-bold block ${highlight ? 'text-blue' : 'text-ink'}`}>
-        {value}
-      </span>
-      <span className="text-[10px] font-bold tracking-wider text-muted uppercase block mb-1">
-        {label}
-      </span>
-      <span className="text-[11px] text-graphite block">{sub}</span>
-    </div>
-  );
-}
-
-function Row({ label, value }) {
-  return (
-    <div className="flex items-center justify-between text-xs py-1 border-b border-line/60">
-      <span className="text-muted font-medium">{label}</span>
-      <span className="font-semibold text-ink">{value}</span>
-    </div>
-  );
-}
-
-function ContentBlock({ icon: Icon, eyebrow, title, items, tone }) {
-  if (!items || items.length === 0) return null;
-  return (
-    <div>
-      <RevealOnScroll>
-        <div className="mb-6">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-blue uppercase mb-2">
-            <span className="w-5 h-px bg-blue" />
-            {eyebrow}
-          </span>
-          <h2 className="font-display text-2xl lg:text-3xl font-bold text-ink leading-tight flex items-center gap-3">
-            <Icon size={24} className="text-blue" />
-            {title}
-          </h2>
+        {/* Problem & Solution */}
+        <div className="grid md:grid-cols-2 gap-5">
+          <div className="rounded-3xl surface-metallic p-6 sm:p-8">
+            <h2 className="font-mono-tech text-[11px] uppercase tracking-widest text-amber-300 mb-3">Business Challenge</h2>
+            <p className="text-sm text-silver leading-relaxed">{service.problem}</p>
+          </div>
+          <div className="rounded-3xl surface-metallic p-6 sm:p-8 border-cyanx/30">
+            <h2 className="font-mono-tech text-[11px] uppercase tracking-widest text-cyanx mb-3">How CertWinX Helps</h2>
+            <p className="text-sm text-silver leading-relaxed">{service.howWeHelp}</p>
+          </div>
         </div>
-      </RevealOnScroll>
 
-      <div className="grid sm:grid-cols-2 gap-3">
-        {items.map((item, i) => (
-          <RevealOnScroll key={i} delay={i * 0.04}>
-            <div className="flex items-start gap-3 bg-white border border-line rounded-2xl p-4 sm:p-5 shadow-sm">
-              <CheckCircle2
-                size={16}
-                className={tone === 'green' ? 'text-emerald-600 mt-0.5 shrink-0' : 'text-blue mt-0.5 shrink-0'}
-              />
-              <span className="text-sm font-medium text-graphite leading-relaxed">{item}</span>
+        {/* Features, Deliverables & Benefits */}
+        <div className="grid md:grid-cols-3 gap-5">
+          {[
+            { title: 'Key Benefits', items: service.benefits },
+            { title: 'Core Features', items: service.features },
+            { title: 'Deliverables', items: service.deliverables },
+          ].map((col) => (
+            <div key={col.title} className="rounded-3xl surface-metallic p-6">
+              <h3 className="font-display text-lg font-bold text-ice mb-4">{col.title}</h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-silver">
+                {col.items.map((i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <CheckCircle2 size={15} className="text-cyanx shrink-0 mt-0.5" />
+                    <span>{i}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </RevealOnScroll>
-        ))}
+          ))}
+        </div>
+
+        {/* Process & Stack */}
+        <div className="rounded-3xl surface-metallic p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold text-ice mb-6">Delivery Process</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {service.process.map((st) => (
+              <div key={st.step} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                <span className="font-mono-tech text-xs text-cyanx">{st.step}</span>
+                <h3 className="font-display text-base font-bold text-ice mt-1.5">{st.title}</h3>
+                <p className="text-xs text-slatex mt-1.5 leading-relaxed">{st.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap gap-2">
+            {service.techStack.map((t) => (
+              <span key={t} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-silver">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Related Concepts & FAQs */}
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-ice">Concept References</h2>
+            {CONCEPT_PORTFOLIO.slice(0, 2).map((p) => (
+              <Link
+                key={p.slug}
+                to={`/portfolio/${p.slug}`}
+                className="block p-4 rounded-2xl surface-metallic hover:border-cyanx/40"
+              >
+                <span className="text-[10px] font-mono-tech uppercase text-amber-300">Concept Demonstration</span>
+                <p className="font-display text-sm font-bold text-ice mt-1">{p.title}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-ice">FAQs</h2>
+            {service.faqs.map((f) => (
+              <details key={f.q} className="rounded-2xl surface-metallic p-4 group">
+                <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-ice list-none">
+                  <span>{f.q}</span>
+                  <ChevronDown size={15} className="text-cyanx shrink-0" />
+                </summary>
+                <p className="text-xs text-silver mt-2.5 leading-relaxed">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

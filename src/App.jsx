@@ -1,15 +1,18 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { ThemeMotionProvider } from './context/ThemeMotionContext';
+import { AuthProvider } from './context/AuthContext';
+import { ProjectCartProvider } from './context/ProjectCartContext';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import MobileStickyNav from './components/layout/MobileStickyNav';
 import CustomCursor from './components/motion/CustomCursor';
 import ScrollProgress from './components/motion/ScrollProgress';
 import Preloader from './components/ui/Preloader';
-import LeadPopup from './components/ui/LeadPopup';
-import LiveBanner from './components/ui/LiveBanner';
 import FloatingAssistant from './components/ui/FloatingAssistant';
+import ToastContainer from './components/ui/Toast';
+import RetiredRoute from './components/ui/RetiredRoute';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ScrollTrigger } from './lib/gsap';
 
@@ -17,34 +20,36 @@ const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
-const Certifications = lazy(() => import('./pages/Certifications'));
-const Startup = lazy(() => import('./pages/Startup'));
-const MSME = lazy(() => import('./pages/MSME'));
-const Funding = lazy(() => import('./pages/Funding'));
-const Schemes = lazy(() => import('./pages/Schemes'));
-const SchemeDetail = lazy(() => import('./pages/SchemeDetail'));
-const Eligibility = lazy(() => import('./pages/Eligibility'));
-const Eligibility80IAC = lazy(() => import('./pages/Eligibility80IAC'));
-const EligibilityResults = lazy(() => import('./pages/EligibilityResults'));
-const Consultation = lazy(() => import('./pages/Consultation'));
-const Tools = lazy(() => import('./pages/Tools'));
-const Resources = lazy(() => import('./pages/Resources'));
-const Blog = lazy(() => import('./pages/Blog'));
+const CategoryLanding = lazy(() => import('./pages/CategoryLanding'));
+const Industries = lazy(() => import('./pages/Industries'));
+const Portfolio = lazy(() => import('./pages/Portfolio'));
 const CaseStudies = lazy(() => import('./pages/CaseStudies'));
+const Packages = lazy(() => import('./pages/Packages'));
+const PackageDetail = lazy(() => import('./pages/PackageDetail'));
+const ComparePackages = lazy(() => import('./pages/ComparePackages'));
+const BuildPackage = lazy(() => import('./pages/BuildPackage'));
+const CostCalculator = lazy(() => import('./pages/CostCalculator'));
+const Quotation = lazy(() => import('./pages/Quotation'));
+const Consultation = lazy(() => import('./pages/Consultation'));
 const Contact = lazy(() => import('./pages/Contact'));
+const Blog = lazy(() => import('./pages/Blog'));
+const Careers = lazy(() => import('./pages/Careers'));
+const Support = lazy(() => import('./pages/Support'));
+const ClientLogin = lazy(() => import('./pages/client/ClientLogin'));
+const ClientDashboard = lazy(() => import('./pages/client/ClientDashboard'));
+const Admin = lazy(() => import('./pages/admin/Admin'));
 const PrivacyPolicy = lazy(() => import('./pages/legal/PrivacyPolicy'));
 const Terms = lazy(() => import('./pages/legal/Terms'));
 const RefundPolicy = lazy(() => import('./pages/legal/RefundPolicy'));
 const Disclaimer = lazy(() => import('./pages/legal/Disclaimer'));
 const CookiePolicy = lazy(() => import('./pages/legal/CookiePolicy'));
-const Admin = lazy(() => import('./pages/admin/Admin'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function ScrollReset() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    const t = setTimeout(() => ScrollTrigger.refresh(), 150);
+    const t = setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => clearTimeout(t);
   }, [pathname]);
   return null;
@@ -53,42 +58,32 @@ function ScrollReset() {
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false };
   }
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
   componentDidCatch(error, info) {
     console.error('Page error:', error, info);
   }
   componentDidUpdate(prevProps) {
     if (this.state.hasError && prevProps.routeKey !== this.props.routeKey) {
-      this.setState({ hasError: false, error: null });
+      this.setState({ hasError: false });
     }
   }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[70vh] flex items-center justify-center bg-canvas px-6">
-          <div className="text-center max-w-md">
-            <h1 className="font-display text-2xl font-bold text-ink mb-3">
-              Page ran into an issue
-            </h1>
-            <p className="text-sm text-graphite mb-6">
-              Please refresh or go back home.
-            </p>
-            <div className="flex flex-wrap gap-3 justify-center">
-              <button
-                onClick={() => window.location.reload()}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-canvas text-sm font-medium"
-              >
-                Refresh Page
+        <div className="min-h-[70vh] flex items-center justify-center bg-[#030712] text-ice px-6">
+          <div className="text-center max-w-md space-y-4">
+            <h1 className="font-display text-2xl font-bold">Page encountered an error</h1>
+            <p className="text-sm text-slatex">Please refresh or return to the homepage.</p>
+            <div className="flex justify-center gap-3">
+              <button onClick={() => window.location.reload()} className="px-5 py-2.5 rounded-full bg-brand-gradient text-white text-xs font-semibold">
+                Refresh
               </button>
-              <a
-                href="/"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-ink/15 text-ink text-sm font-medium"
-              >
-                Go Home
+              <a href="/" className="px-5 py-2.5 rounded-full border border-white/20 text-xs text-ice">
+                Home
               </a>
             </div>
           </div>
@@ -108,154 +103,118 @@ function AppRoutes() {
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServiceDetail />} />
-        <Route path="/certifications" element={<Certifications />} />
-        <Route path="/startup" element={<Startup />} />
-        <Route path="/msme" element={<MSME />} />
-        <Route path="/funding" element={<Funding />} />
-        <Route path="/schemes" element={<Schemes />} />
-        <Route path="/schemes/:slug" element={<SchemeDetail />} />
-        <Route path="/eligibility/80-iac" element={<Eligibility80IAC />} />
-        <Route path="/eligibility/results" element={<EligibilityResults />} />
-        <Route path="/eligibility" element={<Eligibility />} />
-        <Route path="/consultation" element={<Consultation />} />
-        <Route path="/tools" element={<Tools />} />
-        <Route path="/tools/:toolId" element={<Tools />} />
-        <Route path="/resources" element={<Resources />} />
-        <Route path="/blog" element={<Blog />} />
+
+        {/* Dedicated Service Category Routes */}
+        <Route path="/website-development" element={<CategoryLanding categorySlug="website-development" />} />
+        <Route path="/app-development" element={<CategoryLanding categorySlug="app-development" />} />
+        <Route path="/software-development" element={<CategoryLanding categorySlug="software-development" />} />
+        <Route path="/ai-solutions" element={<CategoryLanding categorySlug="ai-solutions" />} />
+        <Route path="/automation" element={<CategoryLanding categorySlug="automation" />} />
+        <Route path="/digital-marketing" element={<CategoryLanding categorySlug="digital-marketing" />} />
+        <Route path="/seo" element={<CategoryLanding categorySlug="seo" />} />
+        <Route path="/branding" element={<CategoryLanding categorySlug="branding" />} />
+        <Route path="/video-production" element={<CategoryLanding categorySlug="video-production" />} />
+        <Route path="/cloud-services" element={<CategoryLanding categorySlug="cloud-services" />} />
+        <Route path="/cyber-security" element={<CategoryLanding categorySlug="cyber-security" />} />
+
+        {/* Industries & Portfolio */}
+        <Route path="/industries" element={<Industries />} />
+        <Route path="/industries/:slug" element={<Industries />} />
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/portfolio/:slug" element={<Portfolio />} />
         <Route path="/case-studies" element={<CaseStudies />} />
+        <Route path="/case-studies/:slug" element={<CaseStudies />} />
+
+        {/* Packages, Builder, Calculator & Quotes */}
+        <Route path="/packages" element={<Packages />} />
+        <Route path="/packages/:slug" element={<PackageDetail />} />
+        <Route path="/compare-packages" element={<ComparePackages />} />
+        <Route path="/build-your-package" element={<BuildPackage />} />
+        <Route path="/cost-calculator" element={<CostCalculator />} />
+        <Route path="/quotation" element={<Quotation />} />
+        <Route path="/consultation" element={<Consultation />} />
         <Route path="/contact" element={<Contact />} />
+
+        {/* Company & Insights */}
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<Blog />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/support" element={<Support />} />
+
+        {/* Client Portal & Super Admin */}
+        <Route path="/client/login" element={<ClientLogin />} />
+        <Route path="/client/dashboard" element={<ClientDashboard />} />
+        <Route path="/admin/login" element={<Admin />} />
+        <Route path="/admin/*" element={<Admin />} />
+
+        {/* Legal */}
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
-        <Route path="/disclaimer" element={<Disclaimer />} />
         <Route path="/cookie-policy" element={<CookiePolicy />} />
-        <Route path="/admin/*" element={<Admin />} />
+        <Route path="/disclaimer" element={<Disclaimer />} />
+
+        {/* Legacy Advisory Routes — Honest Retired Page (Not blind redirect to /) */}
+        <Route path="/certifications" element={<RetiredRoute serviceName="Certifications & Accreditations Advisory" />} />
+        <Route path="/startup" element={<RetiredRoute serviceName="Startup India / DPIIT Advisory" />} />
+        <Route path="/msme" element={<RetiredRoute serviceName="MSME Advisory" />} />
+        <Route path="/funding" element={<RetiredRoute serviceName="Government Funding Advisory" />} />
+        <Route path="/schemes" element={<RetiredRoute serviceName="Government Schemes Directory" />} />
+        <Route path="/schemes/:slug" element={<RetiredRoute serviceName="Government Scheme Page" />} />
+        <Route path="/eligibility" element={<RetiredRoute serviceName="Scheme Eligibility Checker" />} />
+        <Route path="/eligibility/80-iac" element={<RetiredRoute serviceName="Section 80-IAC Eligibility" />} />
+        <Route path="/eligibility/results" element={<RetiredRoute serviceName="Eligibility Results" />} />
+        <Route path="/tools" element={<RetiredRoute serviceName="Legacy Advisory Tools" />} />
+        <Route path="/tools/:toolId" element={<RetiredRoute serviceName="Legacy Advisory Tool" />} />
+        <Route path="/resources" element={<RetiredRoute serviceName="Legacy Advisory Resources" />} />
+
+        <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </ErrorBoundary>
   );
 }
 
-/* ============================================================
-   APP SHELL — Renders global components conditionally.
-   On /admin:
-     - Header, Footer, LeadPopup, Preloader, LiveBanner,
-       MobileStickyNav, CustomCursor, ScrollProgress are HIDDEN.
-     - Body gets `admin-shell` class for CSS cursor overrides.
-   ============================================================ */
+function LoadingScreen() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#030712]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 rounded-full border-2 border-[#00E5FF] border-t-transparent animate-spin" />
+        <span className="font-mono-tech text-[10px] tracking-[0.28em] text-slatex uppercase">CERTWINX</span>
+      </div>
+    </div>
+  );
+}
+
 function AppShell() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const isAdmin = pathname.startsWith('/admin');
+  const isWorkspace = pathname.startsWith('/admin') || pathname.startsWith('/client');
   useSmoothScroll();
-
-  /* Toggle body class based on admin route */
-  useEffect(() => {
-    if (isAdmin) {
-      document.body.classList.add('admin-shell');
-    } else {
-      document.body.classList.remove('admin-shell');
-    }
-    return () => {
-      document.body.classList.remove('admin-shell');
-    };
-  }, [isAdmin]);
-
-  /* Restore cursor when on admin */
-  useEffect(() => {
-    const styleId = 'admin-cursor-fix';
-    if (isAdmin) {
-      if (!document.getElementById(styleId)) {
-        const style = document.createElement('style');
-        style.id = styleId;
-        style.innerHTML = `
-          html.admin-shell,
-          html.admin-shell body,
-          .admin-shell,
-          .admin-shell * {
-            cursor: auto !important;
-          }
-          .admin-shell a,
-          .admin-shell button,
-          .admin-shell [role="button"],
-          .admin-shell select,
-          .admin-shell input[type="checkbox"],
-          .admin-shell input[type="radio"] {
-            cursor: pointer !important;
-          }
-          .admin-shell input,
-          .admin-shell textarea {
-            cursor: text !important;
-          }
-          .admin-shell input[type="submit"],
-          .admin-shell input[type="button"] {
-            cursor: pointer !important;
-          }
-          .admin-shell input:disabled,
-          .admin-shell button:disabled,
-          .admin-shell textarea:disabled,
-          .admin-shell select:disabled {
-            cursor: not-allowed !important;
-          }
-          .admin-shell [data-cursor="hover"] {
-            cursor: pointer !important;
-          }
-        `;
-        document.head.appendChild(style);
-      }
-    } else {
-      const el = document.getElementById(styleId);
-      if (el) el.remove();
-    }
-    return () => {
-      const el = document.getElementById(styleId);
-      if (el) el.remove();
-    };
-  }, [isAdmin]);
 
   return (
     <>
-      {/* Preloader — only on public site */}
-      {!isAdmin && !preloaderDone && (
+      {!isWorkspace && !preloaderDone && (
         <Preloader onComplete={() => setPreloaderDone(true)} />
       )}
 
-      {/* Lead Popup — only on public site */}
-      {!isAdmin && preloaderDone && <LeadPopup delay={4000} force={false} />}
+      <ToastContainer />
 
-      <div
-        className={`grain relative min-h-screen text-ink ${
-          isAdmin ? 'bg-[#0A0F1F] admin-shell' : 'bg-canvas'
-        }`}
-      >
-        {/* Custom cursor — only on public site */}
-        {!isAdmin && <CustomCursor />}
+      <div className="relative min-h-screen bg-[#030712] text-[#F8FAFC]">
+        {!isWorkspace && <CustomCursor />}
+        {!isWorkspace && <ScrollProgress />}
+        {!isWorkspace && <Header onMenuToggle={setMobileMenuOpen} />}
 
-        {/* Scroll progress bar — only on public site */}
-        {!isAdmin && <ScrollProgress />}
-
-        {/* Header — only on public site */}
-        {!isAdmin && <Header onMenuToggle={setMobileMenuOpen} />}
-
-        {/* Main content — all routes */}
-        <main className="relative z-10 pb-16 lg:pb-0">
-          <Suspense fallback={<LoadingScreen isAdmin={isAdmin} />}>
+        <main className={`relative z-10 ${isWorkspace ? '' : 'pb-16 lg:pb-0'}`}>
+          <Suspense fallback={<LoadingScreen />}>
             <AppRoutes />
           </Suspense>
         </main>
 
-        {/* Footer — only on public site */}
-        {!isAdmin && <Footer />}
-
-        {/* Guided Statutory Assistant — only on public site */}
-        {!isAdmin && <FloatingAssistant />}
-
-        {/* Live banner — only on public site */}
-        {!isAdmin && <LiveBanner hidden={mobileMenuOpen} />}
-
-        {/* Mobile sticky nav — only on public site */}
-        {!isAdmin && <MobileStickyNav hidden={mobileMenuOpen} />}
+        {!isWorkspace && <Footer />}
+        {!isWorkspace && <FloatingAssistant />}
+        {!isWorkspace && <MobileStickyNav hidden={mobileMenuOpen} />}
       </div>
     </>
   );
@@ -264,31 +223,16 @@ function AppShell() {
 export default function App() {
   return (
     <HelmetProvider>
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <ScrollReset />
-        <AppShell />
-      </Router>
+      <ThemeMotionProvider>
+        <AuthProvider>
+          <ProjectCartProvider>
+            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <ScrollReset />
+              <AppShell />
+            </Router>
+          </ProjectCartProvider>
+        </AuthProvider>
+      </ThemeMotionProvider>
     </HelmetProvider>
-  );
-}
-
-function LoadingScreen({ isAdmin }) {
-  if (isAdmin) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0A0F1F]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 rounded-full border-2 border-[#1683FF] border-t-transparent animate-spin" />
-          <span className="text-xs tracking-[0.3em] text-white/40">CERTWINX</span>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-canvas">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 rounded-full border-2 border-blue border-t-transparent animate-spin" />
-        <span className="text-xs tracking-[0.3em] text-muted">CERTWINX</span>
-      </div>
-    </div>
   );
 }

@@ -1,276 +1,166 @@
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  Phone,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Clock,
-  Sparkles,
-  ArrowUpRight,
-  ShieldCheck,
-  Building2,
-} from 'lucide-react';
-import RevealOnScroll from '../components/motion/RevealOnScroll';
-import LeadForm from '../components/ui/LeadForm';
+import { Mail, Phone, MapPin, MessageCircle, CheckCircle2, Send, Loader2 } from 'lucide-react';
 import { SITE, getWhatsAppLink } from '../lib/constants';
-
-/* ============ CONTACT METHODS ============ */
-const CONTACT_METHODS = [
-  {
-    icon: Phone,
-    label: 'Direct Phone',
-    value: SITE.phone,
-    href: `tel:${SITE.phone}`,
-    description: 'Monday to Saturday, 9:00 AM – 6:00 PM IST',
-    tone: 'blue',
-  },
-  {
-    icon: MessageCircle,
-    label: 'WhatsApp Advisory Desk',
-    value: SITE.phone,
-    href: getWhatsAppLink('direct contact enquiry'),
-    description: 'Fastest response · Connect directly with advisors',
-    tone: 'green',
-    live: true,
-  },
-  {
-    icon: Mail,
-    label: 'Official Email',
-    value: SITE.email,
-    href: `mailto:${SITE.email}`,
-    description: 'Formal advisory inquiry · SLA <24 hours',
-    tone: 'blue',
-  },
-];
-
-/* ============ HERO STATS ============ */
-const HERO_STATS = [
-  { value: 'Mon–Sat', label: 'Working Days' },
-  { value: '9:00–18:00', label: 'Business Hours (IST)' },
-  { value: '<24 hrs', label: 'Inquiry Response SLA' },
-  { value: 'Ahmedabad', label: 'HQ & Operations' },
-];
-
-/* ============ QUICK TOPICS ============ */
-const TOPICS = [
-  'Startup India / DPIIT',
-  'Section 80-IAC Tax Exemption',
-  'Government Capital Grants',
-  'CGSS / CGTMSE Credit Guarantees',
-  'MSME ZED Certification',
-  'ISO 9001/27001 Compliance',
-  'Company / LLP Registration',
-  'Statutory Annual Compliance',
-];
+import { SERVICE_CATEGORIES } from '../data/catalog';
+import { submitLead } from '../lib/supabase';
 
 export default function Contact() {
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    city: '',
+    service: params.get('service') || 'Website Development',
+    packageSlug: params.get('package') || '',
+    budgetRange: '',
+    message: '',
+    consent: true,
+  });
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!form.name.trim()) return setError('Please enter your name.');
+    if (!form.phone.trim() && !form.email.trim()) return setError('Please provide a phone number or email address.');
+    if (!form.consent) return setError('Please provide consent so we can respond to your inquiry.');
+    setLoading(true);
+    const res = await submitLead({
+      ...form,
+      source: window.location.pathname,
+      utm_source: params.get('utm_source'),
+      utm_medium: params.get('utm_medium'),
+      utm_campaign: params.get('utm_campaign'),
+    });
+    setLoading(false);
+    if (!res.success) return setError(res.error || 'Could not submit inquiry.');
+    setResult(res);
+  };
+
   return (
-    <>
+    <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-20">
       <Helmet>
-        <title>Contact CertWinX Private Limited — Ahmedabad Advisory Desk</title>
-        <meta
-          name="description"
-          content="Get in touch with CertWinX Private Limited in Ahmedabad, Gujarat. Reach our regulatory advisory team for DPIIT recognition, 80-IAC, funding schemes, and certifications."
-        />
+        <title>Contact & Project Inquiry — CertWinX</title>
+        <meta name="description" content="Start your website, mobile app, custom software, AI, or digital marketing project with CertWinX Private Limited in Ahmedabad, Gujarat." />
       </Helmet>
 
-      {/* ============ HERO (3D Depth & Vivid Gradient) ============ */}
-      <section className="relative pt-36 lg:pt-44 pb-16 bg-canvas overflow-hidden border-b border-line">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-blue/10 blur-[130px] animate-pulse" style={{ animationDuration: '6s' }} />
-          <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-sky/25 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }} />
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-5 space-y-6">
+          <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-cyanx">
+            // Let's Build
+          </span>
+          <h1 className="font-display text-display-md font-bold text-ice">
+            Start a Project With CertWinX
+          </h1>
+          <p className="text-sm text-silver leading-relaxed">
+            Share your goals and timeline. Every inquiry creates a tracked reference number and routes directly to our team at {SITE.email}.
+          </p>
+
+          <div className="space-y-3 pt-2">
+            <a href={`tel:${SITE.phone.replace(/\s+/g, '')}`} className="flex items-center gap-3 p-4 rounded-2xl surface-metallic hover:border-cyanx/40 text-sm text-ice">
+              <Phone size={17} className="text-cyanx" /> <span>{SITE.phone}</span>
+            </a>
+            <a href={`mailto:${SITE.email}`} className="flex items-center gap-3 p-4 rounded-2xl surface-metallic hover:border-cyanx/40 text-sm text-ice">
+              <Mail size={17} className="text-cyanx" /> <span>{SITE.email}</span>
+            </a>
+            <a href={getWhatsAppLink('Contact Page Inquiry')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-sm text-emerald-300">
+              <MessageCircle size={17} /> <span>WhatsApp: +{SITE.whatsapp}</span>
+            </a>
+            <div className="flex items-start gap-3 p-4 rounded-2xl surface-metallic text-xs text-silver">
+              <MapPin size={17} className="text-cyanx shrink-0 mt-0.5" />
+              <span>{SITE.address}<br />{SITE.hours}</span>
+            </div>
+          </div>
         </div>
 
-        <div className="relative max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="max-w-3xl mx-auto text-center">
-
-            <RevealOnScroll>
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue/10 border border-blue/20 text-[10px] font-bold tracking-[0.2em] text-blue uppercase mb-6 shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue animate-pulse" />
-                Advisory & Client Engagement Desk
-              </span>
-            </RevealOnScroll>
-
-            <RevealOnScroll delay={0.1}>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink mb-6 text-balance">
-                Connect directly with our{' '}
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#1C83F3] via-[#0E60D2] to-[#0A1128]">
-                  regulatory advisory team.
-                </span>
-              </h1>
-            </RevealOnScroll>
-
-            <RevealOnScroll delay={0.2}>
-              <p className="text-base sm:text-lg text-graphite leading-relaxed max-w-2xl mx-auto mb-10">
-                Whether you need statutory guidance on Section 80-IAC, DPIIT recognition, government capital schemes, or MSME certifications — we're here to assist.
+        <div className="lg:col-span-7 rounded-3xl surface-metallic p-6 sm:p-8">
+          {result ? (
+            <div className="py-10 text-center space-y-4">
+              <CheckCircle2 size={44} className="text-emerald-400 mx-auto" />
+              <h2 className="font-display text-2xl font-bold text-ice">Inquiry Received</h2>
+              {result.referenceNo && (
+                <p className="font-mono-tech text-xs text-cyanx">Reference: {result.referenceNo}</p>
+              )}
+              <p className="text-sm text-silver max-w-md mx-auto">{result.message}</p>
+              <p className="text-[11px] text-slatex">
+                DB saved: {result.databaseSaved ? 'Yes' : 'Pending Supabase config'} · Email dispatched: {result.emailSent ? 'Yes' : 'Pending SMTP config'}
               </p>
-            </RevealOnScroll>
-
-            {/* Metrics */}
-            <RevealOnScroll delay={0.3}>
-              <div className="inline-flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-8 gap-y-3 px-6 py-4 rounded-2xl bg-white/95 backdrop-blur-md border border-line shadow-[0_15px_35px_-10px_rgba(28,131,243,0.12)]">
-                {HERO_STATS.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2.5">
-                    <span className="font-display text-base font-bold text-ink tabular">
-                      {s.value}
-                    </span>
-                    <span className="text-[10px] font-bold tracking-[0.15em] text-muted uppercase">
-                      {s.label}
-                    </span>
-                    {i < HERO_STATS.length - 1 && (
-                      <span className="w-px h-4 bg-line ml-3 hidden sm:block" />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </RevealOnScroll>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ============ CONTACT METHODS ============ */}
-      <section className="py-12 bg-paper border-b border-line">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CONTACT_METHODS.map((m, i) => (
-              <RevealOnScroll key={i} delay={i * 0.04}>
-                <a
-                  href={m.href}
-                  target={m.label.includes('WhatsApp') ? '_blank' : undefined}
-                  rel={m.label.includes('WhatsApp') ? 'noopener noreferrer' : undefined}
-                  className="group block h-full bg-white border border-line rounded-3xl p-6 hover:border-blue/50 hover:shadow-[0_20px_45px_-15px_rgba(28,131,243,0.18)] hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-blue/10 border border-blue/20 flex items-center justify-center">
-                      <m.icon size={20} className="text-blue" />
-                    </div>
-                    {m.live && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700 uppercase">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Online Now
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] font-bold tracking-wider text-muted uppercase mb-1">
-                    {m.label}
-                  </p>
-                  <h3 className="font-display text-base font-bold text-ink mb-1 group-hover:text-blue transition-colors">
-                    {m.value}
-                  </h3>
-                  <p className="text-xs text-graphite">{m.description}</p>
+              <div className="flex flex-wrap justify-center gap-3 pt-3">
+                <a href={getWhatsAppLink(`Ref ${result.referenceNo || ''} — ${form.service}`)} target="_blank" rel="noopener noreferrer" className="px-6 py-3 rounded-full bg-emerald-600 text-white text-xs font-semibold">
+                  Follow up on WhatsApp
                 </a>
-              </RevealOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ MAIN: FORM + OFFICE ============ */}
-      <section className="py-16 lg:py-24 bg-canvas">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
-
-            {/* LEFT: Lead form */}
-            <div className="lg:col-span-7">
-              <RevealOnScroll>
-                <div className="mb-8">
-                  <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-blue uppercase mb-2">
-                    <span className="w-5 h-px bg-blue" />
-                    Direct Inquiry Form
-                  </span>
-                  <h2 className="font-display text-2xl lg:text-3xl font-bold text-ink leading-tight mb-2">
-                    Request an Advisory Consultation
-                  </h2>
-                  <p className="text-sm text-graphite">
-                    Share your venture details and our Ahmedabad advisory desk will reply within 24 hours.
-                  </p>
-                </div>
-              </RevealOnScroll>
-
-              <RevealOnScroll delay={0.1}>
-                <LeadForm />
-              </RevealOnScroll>
-            </div>
-
-            {/* RIGHT: Office + Topics */}
-            <div className="lg:col-span-5 space-y-6">
-              <RevealOnScroll delay={0.2}>
-                {/* Office card (Enterprise Deep Blue) */}
-                <div className="bg-gradient-to-br from-deepblue to-[#0e275c] text-white rounded-3xl p-7 relative overflow-hidden shadow-md">
-                  <div className="flex items-start gap-3.5 mb-5">
-                    <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                      <Building2 size={20} className="text-sky" strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-[0.25em] text-sky uppercase mb-0.5">
-                        Registered Headquarters
-                      </p>
-                      <h3 className="font-display text-base font-bold text-white">
-                        CertWinX Private Limited
-                      </h3>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-white/80 leading-relaxed mb-6">
-                    {SITE.address}
-                  </p>
-
-                  <div className="pt-4 border-t border-white/10 space-y-2.5 text-xs text-white/80">
-                    <div className="flex items-center gap-2.5">
-                      <Clock size={13} className="text-sky shrink-0" />
-                      <span>{SITE.hours}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Phone size={13} className="text-sky shrink-0" />
-                      <a href={`tel:${SITE.phone}`} className="hover:text-white transition-colors">
-                        {SITE.phone}
-                      </a>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Mail size={13} className="text-sky shrink-0" />
-                      <a href={`mailto:${SITE.email}`} className="hover:text-white transition-colors">
-                        {SITE.email}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </RevealOnScroll>
-
-              {/* Quick Topics */}
-              <div className="bg-white border border-line rounded-3xl p-6 shadow-sm">
-                <p className="text-[10px] font-bold tracking-[0.2em] text-blue uppercase mb-3">
-                  Advisory Focus Areas
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {TOPICS.map((topic, i) => (
-                    <span
-                      key={i}
-                      className="px-3 py-1.5 rounded-full bg-canvas border border-line text-[11px] font-semibold text-graphite hover:border-blue/40 hover:text-blue transition-colors cursor-default"
-                    >
-                      {topic}
-                    </span>
-                  ))}
-                </div>
+                <button onClick={() => setResult(null)} className="px-6 py-3 rounded-full border border-white/20 text-xs text-ice">
+                  Submit Another Inquiry
+                </button>
               </div>
-
-              {/* Response SLA Note */}
-              <div className="bg-white border border-line rounded-3xl p-6 shadow-sm flex items-start gap-3">
-                <ShieldCheck size={20} className="text-blue mt-0.5 shrink-0" />
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <h4 className="font-display text-sm font-bold text-ink mb-1">
-                    Direct Operational SLA
-                  </h4>
-                  <p className="text-xs text-graphite leading-relaxed">
-                    Every inquiry is reviewed by our regulatory specialists. We do not use automated marketing bots or cold sales calls.
-                  </p>
+                  <label className="text-xs text-silver block mb-1.5">Full Name *</label>
+                  <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice focus:outline-none focus:border-cyanx" />
+                </div>
+                <div>
+                  <label className="text-xs text-silver block mb-1.5">Phone / WhatsApp</label>
+                  <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice focus:outline-none focus:border-cyanx" />
+                </div>
+                <div>
+                  <label className="text-xs text-silver block mb-1.5">Email Address</label>
+                  <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice focus:outline-none focus:border-cyanx" />
+                </div>
+                <div>
+                  <label className="text-xs text-silver block mb-1.5">Company / Brand</label>
+                  <input type="text" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice focus:outline-none focus:border-cyanx" />
                 </div>
               </div>
-            </div>
 
-          </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-silver block mb-1.5">Primary Service</label>
+                  <select value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice">
+                    {SERVICE_CATEGORIES.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}
+                    <option value={form.service}>{form.service}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-silver block mb-1.5">Estimated Budget (INR)</label>
+                  <select value={form.budgetRange} onChange={(e) => setForm({ ...form, budgetRange: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice">
+                    <option value="">Select range (optional)</option>
+                    <option>₹10,000 – ₹25,000</option>
+                    <option>₹25,000 – ₹75,000</option>
+                    <option>₹75,000 – ₹2,50,000</option>
+                    <option>₹2,50,000+</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-silver block mb-1.5">Project Requirements</label>
+                <textarea rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Tell us what you want to build, timeline, and any references..." className="w-full px-3.5 py-2.5 rounded-xl bg-[#030712] border border-white/15 text-sm text-ice focus:outline-none focus:border-cyanx" />
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-slatex cursor-pointer">
+                <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-0.5" />
+                <span>I consent to CertWinX Private Limited storing this inquiry to respond regarding my project.</span>
+              </label>
+
+              {error && <p className="text-xs text-rose-400">{error}</p>}
+
+              <button type="submit" disabled={loading} className="w-full py-3.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glow inline-flex items-center justify-center gap-2 disabled:opacity-50">
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}
+                <span>{loading ? 'Submitting...' : 'Submit Project Inquiry'}</span>
+              </button>
+            </form>
+          )}
         </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }

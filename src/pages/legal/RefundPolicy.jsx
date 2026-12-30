@@ -1,42 +1,15 @@
-import { Helmet } from 'react-helmet-async';
+import React from 'react';
 import LegalShell from './LegalShell';
+import { SITE } from '../../lib/constants';
 
 export default function RefundPolicy() {
   return (
-    <>
-      <Helmet>
-        <title>Refund Policy — CertWinX</title>
-      </Helmet>
-      <LegalShell title="Refund Policy">
-        <p>
-          This Refund Policy describes the general approach to refunds for professional assistance
-          services provided by CertWinX.
-        </p>
-        <h2>Professional Fees</h2>
-        <p>
-          Professional fees are communicated in advance. Refund eligibility depends on the stage
-          of engagement and the nature of the work performed.
-        </p>
-        <h2>Government/Statutory Charges</h2>
-        <p>
-          Government/statutory and third-party charges are typically non-refundable once paid to
-          the respective authorities or third parties.
-        </p>
-        <h2>Refund Requests</h2>
-        <p>
-          Refund requests should be raised in writing. Each request will be reviewed on its
-          merits, in line with the engagement terms.
-        </p>
-        <h2>Outcomes</h2>
-        <p>
-          Refunds are not linked to outcomes of government applications, as approvals are
-          determined by the relevant authorities.
-        </p>
-        <p className="text-xs text-muted pt-6">
-          This is a general template. Please have it reviewed by a qualified legal professional
-          before publishing.
-        </p>
-      </LegalShell>
-    </>
+    <LegalShell title="Refund & Cancellation Policy">
+      <p>Refund eligibility for IT, software, design, AI, and marketing engagements with {SITE.legalName} depends on milestone completion status defined in your approved quotation or contract.</p>
+      <h2>Third-Party Charges</h2>
+      <p>Domain registrations, hosting renewals, paid plugins/licenses, ad spend paid to platforms, and API usage charges are non-refundable once incurred.</p>
+      <h2>Requests</h2>
+      <p>Submit cancellation or billing inquiries to {SITE.email} with your quotation or invoice number.</p>
+    </LegalShell>
   );
 }

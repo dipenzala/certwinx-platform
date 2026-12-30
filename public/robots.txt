@@ -1,67 +1,24 @@
-# ============ ROBOTS.TXT ============
-# CertWinX — #1 Startup India & Section 80-IAC Advisory
-# Domain: https://certwinx.com
-# ====================================
+# CertWinX Private Limited — AI-Powered IT Solutions & Digital Transformation
+# Domain: https://www.certwinx.com
 
-# ============ ALLOW ALL MAJOR SEARCH ENGINE CRAWLERS ============
 User-agent: *
 Allow: /
 
-# ============ GOOGLEBOT & GOOGLE IMAGE CRAWLER (FOR SEARCH LOGO / FAVICON) ============
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-
-User-agent: Googlebot-Image
-Allow: /
-Allow: /certwinx-logo.png
-Allow: /favicon-48x48.png
-Allow: /favicon-96x96.png
-Allow: /favicon.svg
-Allow: /favicon.ico
-Allow: /apple-touch-icon.png
-Allow: /icon-192.png
-Allow: /icon-512.png
-
-# ============ BLOCK ADMIN PANEL & INTERNAL APIS ============
+# Private portals & APIs kept out of search indexing
 Disallow: /admin
 Disallow: /admin/
 Disallow: /admin/*
+Disallow: /client
+Disallow: /client/
+Disallow: /client/*
 Disallow: /api/
 Disallow: /api/*
+Disallow: /quotation
 
-# ============ ALLOW ALL BRAND ASSETS ============
+# Brand Assets
+Allow: /certwinx-logo.png
+Allow: /certwinx-logo-512.webp
 Allow: /favicon.ico
 Allow: /favicon.svg
-Allow: /favicon-48x48.png
-Allow: /favicon-96x96.png
-Allow: /apple-touch-icon.png
-Allow: /icon-192.png
-Allow: /icon-512.png
-Allow: /certwinx-logo.png
-Allow: /og-image.png
-Allow: /*.png$
-Allow: /*.jpg$
-Allow: /*.jpeg$
-Allow: /*.svg$
-Allow: /*.webp$
-Allow: /*.ico$
-Allow: /*.css$
-Allow: /*.js$
 
-# ============ SOCIAL SHARING BOTS ============
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: WhatsApp
-Allow: /
-
-User-agent: LinkedInBot
-Allow: /
-
-# ============ SITEMAP LOCATION ============
-Sitemap: https://certwinx.com/sitemap.xml
+Sitemap: https://www.certwinx.com/sitemap.xml

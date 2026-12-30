@@ -1,319 +1,125 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
-import {
-  Search,
-  ArrowUpRight,
-  Sparkles,
-  X,
-  SlidersHorizontal,
-  Building2,
-  Rocket,
-  Award,
-  Landmark,
-  FileCheck,
-  Receipt,
-  ShieldCheck,
-  Scale,
-} from 'lucide-react';
-import { gsap } from '../lib/gsap';
-import RevealOnScroll from '../components/motion/RevealOnScroll';
-import MagneticButton from '../components/motion/MagneticButton';
-import { SERVICES, SERVICE_CATEGORIES } from '../data/services';
-import { getWhatsAppLink } from '../lib/constants';
-
-/* ============ CATEGORY ICONS ============ */
-const CATEGORY_ICONS = {
-  All: SlidersHorizontal,
-  Registration: Building2,
-  Tax: Receipt,
-  Startup: Rocket,
-  Licensing: ShieldCheck,
-  IP: Scale,
-  'Government Registration': FileCheck,
-  Certification: Award,
-  Funding: Landmark,
-  Compliance: FileCheck,
-};
-
-/* ============ AUTHENTIC OPERATIONAL METRICS ============ */
-const HERO_STATS = [
-  { value: '25+', label: 'Service Verticals' },
-  { value: '100+', label: 'Statutory Procedures' },
-  { value: '100%', label: 'Procedural Transparency' },
-  { value: '24h', label: 'Inquiry Response SLA' },
-];
+import { Search, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { SERVICE_CATEGORIES, FEATURED_SERVICES } from '../data/catalog';
+import { formatINR } from '../lib/constants';
 
 export default function Services() {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All');
-  const rootRef = useRef(null);
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(params.get('q') || '');
 
-  // Filter services
-  const filtered = useMemo(() => {
-    return SERVICES.filter((s) => {
-      if (category !== 'All' && s.category !== category) return false;
-      if (query) {
-        const q = query.toLowerCase();
-        return (
-          s.name.toLowerCase().includes(q) ||
-          s.short.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [query, category]);
-
-  // Animate card grid on filter change
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const grid = document.querySelector('[data-services-grid]');
-    if (!grid) return;
-
-    gsap.fromTo(
-      grid.children,
-      { y: 16, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.4,
-        stagger: 0.03,
-        ease: 'power2.out',
-      }
+  const filteredCategories = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return SERVICE_CATEGORIES;
+    return SERVICE_CATEGORIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.items.some((i) => i.toLowerCase().includes(q))
     );
-  }, [query, category]);
+  }, [query]);
 
   return (
-    <>
+    <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-20">
       <Helmet>
-        <title>Advisory & Compliance Services Directory — CertWinX</title>
+        <title>IT Services & AI Solutions Catalogue — CertWinX</title>
         <meta
           name="description"
-          content="Comprehensive business services directory covering business registration, DPIIT recognition, ISO & ZED certifications, government funding, and corporate compliance."
+          content="Explore 12 digital transformation disciplines: websites, 3D WebGL, mobile apps, CRM/ERP software, AI chatbots, automation, digital marketing, SEO, branding, video, cloud, and security."
         />
+        <link rel="canonical" href="https://www.certwinx.com/services" />
       </Helmet>
 
-      {/* ============ HERO SECTION (Enterprise Light-Blue) ============ */}
-      <section
-        ref={rootRef}
-        className="relative pt-36 lg:pt-44 pb-16 bg-canvas overflow-hidden border-b border-line"
-      >
-        {/* Ambient atmospheric glows */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-blue/5 blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-sky/20 blur-[120px]" />
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mb-10">
+          <span className="font-mono-tech text-[11px] tracking-[0.22em] uppercase text-cyanx">
+            // Complete Service Catalogue
+          </span>
+          <h1 className="font-display text-display-lg font-bold text-ice mt-3">
+            12 Integrated Disciplines.{' '}
+            <span className="text-gradient-electric">One Engineering Partner.</span>
+          </h1>
+          <p className="text-sm sm:text-base text-silver mt-4 leading-relaxed">
+            Every category and individual service is editable from the Admin CMS. Browse full capabilities below or inspect our detailed service scopes.
+          </p>
         </div>
 
-        <div className="relative max-w-[1440px] mx-auto px-6 lg:px-10">
-          <div className="max-w-3xl mx-auto text-center">
+        {/* Search */}
+        <div className="relative max-w-xl mb-12">
+          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slatex" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search any service (e.g. CRM, Flutter, WhatsApp API, 3D, SEO)..."
+            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#071426] border border-white/15 text-sm text-ice placeholder:text-slatex focus:outline-none focus:border-cyanx"
+          />
+        </div>
 
-            {/* Service Directory Badge */}
-            <RevealOnScroll>
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue/10 border border-blue/20 text-[10px] font-bold tracking-[0.2em] text-blue uppercase mb-6">
-                <span className="relative flex items-center justify-center w-2 h-2">
-                  <span className="absolute inset-0 rounded-full bg-blue animate-ping" />
-                  <span className="relative w-1.5 h-1.5 rounded-full bg-blue" />
-                </span>
-                Corporate Advisory & Compliance Services
-              </span>
-            </RevealOnScroll>
+        {/* Featured Deep-Dive Pages */}
+        <div className="mb-14">
+          <h2 className="font-display text-xl font-bold text-ice mb-5">Detailed Service Scopes</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {FEATURED_SERVICES.map((s) => (
+              <Link
+                key={s.slug}
+                to={`/services/${s.slug}`}
+                className="p-5 rounded-2xl surface-metallic hover:border-cyanx/40 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <span className="font-mono-tech text-[10px] uppercase text-cyanx">{s.timeline}</span>
+                  <h3 className="font-display text-base font-bold text-ice mt-1.5">{s.name}</h3>
+                  <p className="text-xs text-slatex mt-2 leading-relaxed">{s.short}</p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                  <span className="font-mono-tech text-cyanx-soft">{s.priceLabel}</span>
+                  <ArrowUpRight size={14} className="text-cyanx" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
 
-            {/* Heading */}
-            <RevealOnScroll delay={0.1}>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-ink mb-6 text-balance">
-                Specialized execution for registrations, certifications & growth.
-              </h1>
-            </RevealOnScroll>
-
-            {/* Subtext */}
-            <RevealOnScroll delay={0.2}>
-              <p className="text-base sm:text-lg text-graphite leading-relaxed max-w-2xl mx-auto mb-10">
-                From company incorporation and DPIIT startup recognition to ISO standards, MSME ZED certifications, and corporate compliance — delivered with institutional precision.
-              </p>
-            </RevealOnScroll>
-
-            {/* Operational Stats Strip */}
-            <RevealOnScroll delay={0.3}>
-              <div className="inline-flex flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-4 rounded-2xl bg-white border border-line shadow-sm">
-                {HERO_STATS.map((s, i) => (
-                  <div key={i} className="flex items-center gap-2.5">
-                    <span className="font-display text-xl font-bold text-ink tabular">
-                      {s.value}
-                    </span>
-                    <span className="text-[10px] font-bold tracking-[0.15em] text-muted uppercase">
-                      {s.label}
-                    </span>
-                    {i < HERO_STATS.length - 1 && (
-                      <span className="w-px h-4 bg-line ml-3 hidden sm:block" />
-                    )}
-                  </div>
+        {/* All 12 Categories */}
+        <div className="space-y-6">
+          {filteredCategories.map((cat) => (
+            <section key={cat.slug} className="rounded-3xl surface-metallic p-6 sm:p-8">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-white/10">
+                <div>
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-ice">{cat.name}</h2>
+                  <p className="text-xs sm:text-sm text-slatex mt-1.5 max-w-2xl">{cat.description}</p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono-tech text-xs text-cyanx-soft">
+                    {cat.startingPrice
+                      ? `From ${formatINR(cat.startingPrice)}${cat.billingSuffix || ''}`
+                      : 'Custom Quote'}
+                  </span>
+                  <Link
+                    to={cat.route}
+                    className="px-4 py-2 rounded-full bg-white/10 hover:bg-[#008CFF] text-xs font-semibold text-ice inline-flex items-center gap-1 transition-colors"
+                  >
+                    Open <ArrowUpRight size={13} />
+                  </Link>
+                </div>
+              </div>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {cat.items.map((item) => (
+                  <Link
+                    key={item}
+                    to={`/contact?service=${encodeURIComponent(item)}`}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyanx/30 text-xs text-silver hover:text-ice transition-colors"
+                  >
+                    <CheckCircle2 size={13} className="text-cyanx shrink-0" />
+                    <span className="truncate">{item}</span>
+                  </Link>
                 ))}
               </div>
-            </RevealOnScroll>
-
-          </div>
+            </section>
+          ))}
         </div>
-      </section>
-
-      {/* ============ SEARCH & FILTERS SECTION ============ */}
-      <section className="py-8 bg-paper border-b border-line">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
-
-          {/* Search bar */}
-          <div className="relative max-w-2xl mx-auto mb-6">
-            <Search
-              size={18}
-              className="absolute left-5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search services by keyword, category, or requirement..."
-              className="w-full pl-12 pr-12 py-3.5 rounded-2xl bg-white border border-line text-ink placeholder-muted focus:outline-none focus:border-blue focus:ring-2 focus:ring-blue/10 transition-all text-sm shadow-sm"
-            />
-            {query && (
-              <button
-                onClick={() => setQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-canvas hover:bg-line flex items-center justify-center text-graphite hover:text-ink transition-colors"
-                aria-label="Clear search"
-              >
-                <X size={12} />
-              </button>
-            )}
-          </div>
-
-          {/* Category filter chips — Mobile Horizontal Scroll */}
-          <div className="w-full overflow-x-auto no-scrollbar pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div className="flex items-center gap-2 shrink-0 sm:flex-wrap sm:justify-center">
-              {SERVICE_CATEGORIES.map((cat) => {
-                const active = category === cat;
-                const Icon = CATEGORY_ICONS[cat] || FileCheck;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setCategory(cat)}
-                    className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold tracking-wide uppercase transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-blue text-white shadow-sm'
-                        : 'bg-white border border-line text-graphite hover:border-blue/40 hover:text-ink'
-                    }`}
-                  >
-                    <Icon size={13} />
-                    <span>{cat}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Results count */}
-          <div className="mt-4 text-center">
-            <p className="text-xs text-muted">
-              Displaying <span className="text-ink font-bold">{filtered.length}</span> services
-              {category !== 'All' && <span> in <strong className="text-blue">{category}</strong></span>}
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ============ SERVICES GRID ============ */}
-      <section className="py-16 lg:py-24 bg-canvas">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
-
-          {filtered.length > 0 ? (
-            <div
-              data-services-grid
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-            >
-              {filtered.map((s, i) => (
-                <ServiceCard key={s.slug} service={s} index={i} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20 bg-white rounded-3xl border border-line max-w-lg mx-auto">
-              <Search size={32} className="text-muted mx-auto mb-4" />
-              <h3 className="font-display text-lg font-bold text-ink mb-2">No services found</h3>
-              <p className="text-xs text-graphite mb-6 px-6">
-                Try searching with different terms or reset your filters.
-              </p>
-              <button
-                onClick={() => { setQuery(''); setCategory('All'); }}
-                className="px-5 py-2.5 rounded-full bg-blue text-white text-xs font-bold hover:bg-deepblue transition-colors"
-              >
-                Reset Filters
-              </button>
-            </div>
-          )}
-
-          {/* Bottom Advisory Callout */}
-          <div className="mt-16 bg-white border border-line rounded-3xl p-8 lg:p-12 text-center max-w-4xl mx-auto shadow-sm">
-            <h3 className="font-display text-2xl font-bold text-ink mb-3">
-              Need assistance identifying the right compliance roadmap?
-            </h3>
-            <p className="text-sm text-graphite max-w-xl mx-auto mb-8">
-              Speak directly with our Ahmedabad regulatory advisory team to assess your startup or MSME requirements.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <MagneticButton to="/eligibility" variant="primary" size="lg">
-                Check Scheme Eligibility <ArrowUpRight size={15} />
-              </MagneticButton>
-              <MagneticButton href={getWhatsAppLink('services guidance')} variant="outline" size="lg">
-                WhatsApp Advisory Desk
-              </MagneticButton>
-            </div>
-          </div>
-
-        </div>
-      </section>
-    </>
-  );
-}
-
-/* ============ SERVICE CARD COMPONENT ============ */
-function ServiceCard({ service, index }) {
-  return (
-    <Link
-      to={`/services/${service.slug}`}
-      className="group block h-full bg-white border border-line rounded-3xl p-7 hover:border-blue/40 hover:shadow-[0_25px_50px_-20px_rgba(28,131,243,0.18)] transition-all duration-300 flex flex-col justify-between"
-    >
-      <div>
-        {/* Top row: index + arrow */}
-        <div className="flex items-start justify-between mb-6">
-          <span className="text-[10px] font-bold tracking-[0.2em] text-muted uppercase tabular">
-            {String(index + 1).padStart(2, '0')} / {String(SERVICES.length).padStart(2, '0')}
-          </span>
-          <span className="shrink-0 w-8 h-8 rounded-full border border-line flex items-center justify-center text-muted group-hover:border-blue group-hover:bg-blue group-hover:text-white transition-all duration-300">
-            <ArrowUpRight size={14} />
-          </span>
-        </div>
-
-        {/* Category badge */}
-        <span className="inline-block px-2.5 py-1 rounded-full bg-blue/10 border border-blue/20 text-[10px] font-bold tracking-wider text-blue uppercase mb-3">
-          {service.category}
-        </span>
-
-        {/* Title */}
-        <h3 className="font-display text-lg font-bold text-ink leading-snug mb-2 group-hover:text-blue transition-colors">
-          {service.name}
-        </h3>
-
-        {/* Description */}
-        <p className="text-xs text-graphite leading-relaxed line-clamp-3 mb-6">
-          {service.short}
-        </p>
       </div>
-
-      {/* Card Footer */}
-      <div className="pt-4 border-t border-line/60 flex items-center justify-between text-xs font-bold text-blue">
-        <span>View Full Service Scope</span>
-        <ArrowUpRight
-          size={14}
-          className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-        />
-      </div>
-    </Link>
+    </div>
   );
 }

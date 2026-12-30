@@ -1,24 +1,30 @@
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft } from 'lucide-react';
-import SplitTextReveal from '../components/motion/SplitTextReveal';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <>
-      <Helmet><title>Page Not Found — CertWinX</title></Helmet>
-      <section className="min-h-[100svh] flex items-center justify-center bg-canvas px-6">
-        <div className="text-center">
-          <p className="font-display text-[120px] lg:text-[180px] font-semibold leading-none text-ink/10 tabular">404</p>
-          <SplitTextReveal as="h1" trigger="mount" className="font-display text-2xl lg:text-3xl font-semibold text-ink -mt-6 mb-5">
-            Page not found.
-          </SplitTextReveal>
-          <p className="text-sm text-graphite mb-8">The page you're looking for doesn't exist or has been moved.</p>
-          <Link to="/" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue text-white text-sm font-semibold hover:bg-deepblue transition-all shadow-[0_10px_25px_-8px_rgba(28,131,243,0.5)]">
-            <ArrowLeft size={15} /> Go Home
+    <div className="min-h-screen bg-[#030712] text-ice flex items-center justify-center px-6 pt-24 pb-20">
+      <Helmet>
+        <title>404 — Page Not Found | CertWinX</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <div className="text-center max-w-md space-y-5">
+        <p className="font-mono-tech text-xs tracking-[0.25em] uppercase text-cyanx">Error 404</p>
+        <h1 className="font-display text-5xl sm:text-6xl font-bold text-gradient-electric">Lost in Orbit</h1>
+        <p className="text-sm text-silver">
+          The page you requested does not exist or has moved to a new location.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link to="/" className="px-6 py-3 rounded-full bg-brand-gradient text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            Back Home <ArrowUpRight size={14} />
+          </Link>
+          <Link to="/services" className="px-6 py-3 rounded-full border border-white/20 text-xs text-ice">
+            Browse Services
           </Link>
         </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }

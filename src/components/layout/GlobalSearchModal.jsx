@@ -1,376 +1,182 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Search,
-  X,
-  ArrowRight,
-  Sparkles,
-  Building2,
-  Landmark,
-  Coins,
-  Wrench,
-  FileText,
-  Clock,
-  ChevronRight,
-  ShieldCheck,
-} from 'lucide-react';
-import { SERVICES } from '../../data/services';
-import { SCHEMES } from '../../data/schemes';
-
-const TOOLS_INDEX = [
-  {
-    title: 'Business Structure Comparison',
-    desc: 'Compare Pvt Ltd vs LLP vs OPC vs Sole Proprietorship',
-    url: '/tools/structure-comparison',
-    category: 'Tool',
-    icon: Building2,
-  },
-  {
-    title: 'MSME Classification Checker',
-    desc: 'Check Micro, Small, or Medium status per 2020 Gazette',
-    url: '/tools/msme-checker',
-    category: 'Tool',
-    icon: Landmark,
-  },
-  {
-    title: 'Startup Eligibility Calculator',
-    desc: 'Verify DPIIT & Section 80-IAC qualification criteria',
-    url: '/eligibility',
-    category: 'Tool',
-    icon: Sparkles,
-  },
-  {
-    title: 'Startup Runway Calculator',
-    desc: 'Calculate months of runway from burn rate and cash',
-    url: '/tools/runway-calculator',
-    category: 'Tool',
-    icon: Coins,
-  },
-  {
-    title: 'Funding Requirement Planner',
-    desc: 'Plan grant, equity, and debt capital allocation',
-    url: '/tools/funding-planner',
-    category: 'Tool',
-    icon: Coins,
-  },
-  {
-    title: 'Documentation Checklist Generator',
-    desc: 'Generate service-specific mandatory documents checklist',
-    url: '/tools/document-checklist',
-    category: 'Tool',
-    icon: FileText,
-  },
-];
-
-const POPULAR_SEARCHES = [
-  'DPIIT Recognition',
-  'Section 80-IAC',
-  'DST NIDHI Grant',
-  'Private Limited Company',
-  'Udyam Registration',
-  'GST Registration',
-  'Trademark Class Search',
-  'MSME ZED Subsidy',
-];
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, X, ArrowUpRight, Layers, Package, BookOpen, Briefcase } from 'lucide-react';
+import { SERVICE_CATEGORIES, PACKAGES } from '../../data/catalog';
+import { BLOG_POSTS, CONCEPT_PORTFOLIO } from '../../data/content';
+import { formatINR } from '../../lib/constants';
 
 export default function GlobalSearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
-  const navigate = useNavigate();
 
-  // Focus input when opened
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
+    } else {
       setQuery('');
-      setSelectedIndex(0);
     }
   }, [isOpen]);
 
-  // Handle ESC key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return {
+        services: SERVICE_CATEGORIES.slice(0, 6),
+        packages: PACKAGES.filter((p) => p.isPopular).slice(0, 4),
+        projects: CONCEPT_PORTFOLIO.slice(0, 2),
+        articles: BLOG_POSTS.slice(0, 2),
+      };
+    }
+    return {
+      services: SERVICE_CATEGORIES.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.description.toLowerCase().includes(q) ||
+          c.items.some((i) => i.toLowerCase().includes(q))
+      ),
+      packages: PACKAGES.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.subtitle.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+      ),
+      projects: CONCEPT_PORTFOLIO.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.industry.toLowerCase().includes(q)
+      ),
+      articles: BLOG_POSTS.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.excerpt.toLowerCase().includes(q)
+      ),
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Build searchable index
-  const allResults = [];
-
-  // Services
-  SERVICES.forEach((s) => {
-    allResults.push({
-      id: `service-${s.slug}`,
-      title: s.name,
-      desc: s.short || s.description,
-      category: 'Service',
-      subCategory: s.category,
-      url: `/services/${s.slug}`,
-      icon: s.icon || Building2,
-    });
-  });
-
-  // Schemes
-  SCHEMES.forEach((s) => {
-    allResults.push({
-      id: `scheme-${s.slug}`,
-      title: s.name,
-      desc: s.description,
-      category: 'Scheme',
-      subCategory: s.supportType || s.category,
-      url: `/schemes/${s.slug}`,
-      icon: Landmark,
-    });
-  });
-
-  // Tools
-  TOOLS_INDEX.forEach((t) => {
-    allResults.push({
-      id: `tool-${t.url}`,
-      title: t.title,
-      desc: t.desc,
-      category: 'Tool',
-      subCategory: 'Calculator',
-      url: t.url,
-      icon: t.icon,
-    });
-  });
-
-  // Filter based on query and category
-  const filtered = allResults.filter((item) => {
-    if (activeCategory !== 'All' && item.category !== activeCategory) {
-      return false;
-    }
-    if (!query.trim()) return false;
-    const q = query.toLowerCase();
-    return (
-      item.title.toLowerCase().includes(q) ||
-      item.desc.toLowerCase().includes(q) ||
-      item.subCategory?.toLowerCase().includes(q)
-    );
-  });
-
-  const handleSelect = (url) => {
-    onClose();
-    navigate(url);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev < filtered.length - 1 ? prev + 1 : prev));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev > 0 ? prev - 1 : 0));
-    } else if (e.key === 'Enter' && filtered[selectedIndex]) {
-      e.preventDefault();
-      handleSelect(filtered[selectedIndex].url);
-    }
-  };
+  }, [query]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[500] flex items-start justify-center pt-16 sm:pt-24 px-4 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Modal Dialog */}
-      <div
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(22,58,138,0.25)] border border-line overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Global Search"
-      >
-        {/* Search Header */}
-        <div className="relative p-4 sm:p-5 border-b border-line flex items-center gap-3 bg-canvas/40">
-          <Search size={20} className="text-blue shrink-0 ml-1" />
+    <div
+      className="fixed inset-0 z-[900] flex items-start justify-center pt-16 sm:pt-24 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Global search"
+    >
+      <div className="fixed inset-0 bg-[#030712]/85 backdrop-blur-md" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-2xl rounded-3xl bg-[#071426] border border-white/15 shadow-glow-lg overflow-hidden">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+          <Search size={18} className="text-cyanx shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder="Search 40+ services, 18+ schemes, tools, or statutory guides..."
-            className="w-full bg-transparent text-sm sm:text-base text-ink placeholder-muted focus:outline-none"
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search AI, websites, apps, CRM, packages, articles..."
+            className="flex-1 bg-transparent text-ice placeholder:text-slatex text-sm focus:outline-none"
           />
-          {query ? (
-            <button
-              onClick={() => setQuery('')}
-              className="p-1 rounded-full text-muted hover:text-ink hover:bg-line/50 transition-colors"
-            >
-              <X size={16} />
-            </button>
-          ) : (
-            <span className="hidden sm:inline-block text-[11px] font-mono text-muted bg-white border border-line px-2 py-0.5 rounded-md shadow-2xs">
-              ESC
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="p-1.5 rounded-full text-slatex hover:text-ice hover:bg-white/10"
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="px-5 py-2.5 bg-canvas/70 border-b border-line flex items-center gap-2 overflow-x-auto text-xs">
-          {['All', 'Service', 'Scheme', 'Tool'].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => {
-                setActiveCategory(cat);
-                setSelectedIndex(0);
-              }}
-              className={`px-3 py-1 rounded-full font-bold transition-all text-[11px] uppercase tracking-wider ${
-                activeCategory === cat
-                  ? 'bg-blue text-white shadow-xs'
-                  : 'bg-white border border-line text-graphite hover:text-ink hover:border-blue/30'
-              }`}
-            >
-              {cat === 'All' ? 'All Results' : `${cat}s`}
-            </button>
-          ))}
-          <span className="ml-auto text-[11px] text-muted hidden sm:inline">
-            Use ↑↓ to navigate · Enter to select
-          </span>
-        </div>
-
-        {/* Results / Empty / Initial State */}
-        <div className="max-h-[380px] overflow-y-auto p-3 sm:p-4">
-          {query.trim() === '' ? (
-            /* Initial State — Popular Shortcuts */
-            <div className="py-4 px-2">
-              <p className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <Sparkles size={13} className="text-blue" />
-                Popular Service Shortcuts
-              </p>
-              <div className="flex flex-wrap gap-2 mb-6">
-                {POPULAR_SEARCHES.map((term) => (
-                  <button
-                    key={term}
-                    onClick={() => setQuery(term)}
-                    className="px-3 py-1.5 rounded-xl bg-canvas border border-line text-xs font-semibold text-ink hover:border-blue/40 hover:bg-blue-soft/30 hover:text-blue transition-all"
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
-
-              <p className="text-[11px] font-bold text-muted uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <Wrench size={13} className="text-blue" />
-                Interactive Founder Tools
+        <div className="max-h-[65vh] overflow-y-auto p-5 space-y-6">
+          {results.services.length > 0 && (
+            <div>
+              <p className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-cyanx mb-2.5 flex items-center gap-1.5">
+                <Layers size={12} /> Services
               </p>
               <div className="grid sm:grid-cols-2 gap-2">
-                {TOOLS_INDEX.slice(0, 4).map((tool) => (
-                  <button
-                    key={tool.title}
-                    onClick={() => handleSelect(tool.url)}
-                    className="text-left p-3 rounded-xl bg-canvas border border-line hover:border-blue/40 hover:bg-blue-soft/20 transition-all flex items-start gap-2.5 group"
+                {results.services.map((s) => (
+                  <Link
+                    key={s.slug}
+                    to={s.route}
+                    onClick={onClose}
+                    className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyanx/40 text-sm text-ice"
                   >
-                    <tool.icon size={15} className="text-blue mt-0.5 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-ink group-hover:text-blue truncate">
-                        {tool.title}
-                      </p>
-                      <p className="text-[10px] text-graphite line-clamp-1">{tool.desc}</p>
-                    </div>
-                  </button>
+                    <span className="truncate">{s.name}</span>
+                    <ArrowUpRight size={14} className="text-slatex shrink-0" />
+                  </Link>
                 ))}
               </div>
             </div>
-          ) : filtered.length > 0 ? (
-            /* Search Results */
-            <div className="space-y-1">
-              {filtered.map((item, idx) => {
-                const isSelected = selectedIndex === idx;
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleSelect(item.url)}
-                    onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-3 ${
-                      isSelected
-                        ? 'bg-blue-soft border border-blue/30 shadow-xs'
-                        : 'bg-white border border-transparent hover:bg-canvas'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                          isSelected ? 'bg-blue text-white' : 'bg-canvas border border-line text-blue'
-                        }`}
-                      >
-                        <Icon size={16} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-ink truncate">
-                            {item.title}
-                          </span>
-                          <span
-                            className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                              item.category === 'Service'
-                                ? 'bg-blue/10 text-blue border border-blue/20'
-                                : item.category === 'Scheme'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-purple-50 text-purple-700 border border-purple-200'
-                            }`}
-                          >
-                            {item.category}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-graphite line-clamp-1 mt-0.5">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight
-                      size={15}
-                      className={`shrink-0 ${
-                        isSelected ? 'text-blue translate-x-0.5' : 'text-muted'
-                      } transition-transform`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            /* No Results */
-            <div className="text-center py-10 px-4">
-              <Search size={32} className="text-muted mx-auto mb-3" />
-              <p className="text-sm font-bold text-ink mb-1">No matching results found</p>
-              <p className="text-xs text-graphite mb-4">
-                We couldn't find anything matching "{query}". Try checking your spelling or search for popular categories.
+          )}
+
+          {results.packages.length > 0 && (
+            <div>
+              <p className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-cyanx mb-2.5 flex items-center gap-1.5">
+                <Package size={12} /> Packages
               </p>
-              <button
-                onClick={() => setQuery('')}
-                className="px-4 py-2 rounded-xl bg-blue text-white text-xs font-bold hover:bg-deepblue transition-colors"
-              >
-                Clear Search
-              </button>
+              <div className="space-y-1.5">
+                {results.packages.slice(0, 6).map((p) => (
+                  <Link
+                    key={p.slug}
+                    to={`/packages/${p.slug}`}
+                    onClick={onClose}
+                    className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyanx/40 text-sm"
+                  >
+                    <span className="text-ice font-medium">{p.name}</span>
+                    <span className="font-mono-tech text-xs text-cyanx-soft">
+                      {p.basePrice ? `${formatINR(p.basePrice)}${p.priceSuffix}` : 'Custom Quote'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
-        </div>
 
-        {/* Footer */}
-        <div className="p-3 bg-canvas/80 border-t border-line flex items-center justify-between text-xs text-muted px-5">
-          <span>Official CertWinX Advisory Intelligence</span>
-          <button
-            onClick={onClose}
-            className="text-graphite hover:text-ink font-semibold"
-          >
-            Close
-          </button>
+          {results.projects.length > 0 && (
+            <div>
+              <p className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-cyanx mb-2.5 flex items-center gap-1.5">
+                <Briefcase size={12} /> Showcase (Concept)
+              </p>
+              <div className="space-y-1.5">
+                {results.projects.map((p) => (
+                  <Link
+                    key={p.slug}
+                    to={`/portfolio/${p.slug}`}
+                    onClick={onClose}
+                    className="block p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyanx/40 text-sm text-ice"
+                  >
+                    {p.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {results.articles.length > 0 && (
+            <div>
+              <p className="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-cyanx mb-2.5 flex items-center gap-1.5">
+                <BookOpen size={12} /> Insights
+              </p>
+              <div className="space-y-1.5">
+                {results.articles.map((a) => (
+                  <Link
+                    key={a.slug}
+                    to={`/blog/${a.slug}`}
+                    onClick={onClose}
+                    className="block p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyanx/40 text-sm text-ice"
+                  >
+                    {a.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!results.services.length &&
+            !results.packages.length &&
+            !results.projects.length &&
+            !results.articles.length && (
+              <p className="text-center text-sm text-slatex py-8">
+                No matches found for "{query}". Try searching "AI", "website", "CRM", or "app".
+              </p>
+            )}
         </div>
       </div>
     </div>

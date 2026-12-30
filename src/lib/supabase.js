@@ -1,45 +1,136 @@
-// ============================================================
-// Complete Supabase Replacement + Mail Sender + Local Storage
-// Auto-generated - All-in-one file
-//
-// Features:
-//  - submitLead: form se email + localStorage me save
-//  - getLeads / deleteLead / updateLead: Admin panel ke liye
-//  - signIn / signOut / getSession: Authentication
-//  - supabase object: Dummy client (crash prevention)
-// ============================================================
+// ============================================================================
+// CERTWINX REAL SUPABASE CLIENT & AUTH LAYER
+// Uses PostgreSQL via Supabase (@supabase/supabase-js).
+// Zero dummy hardcoded admin credentials. Zero localStorage as source of truth.
+// ============================================================================
 
-console.log('📧 Mail sender + Local Lead Storage active');
+import { createClient } from '@supabase/supabase-js';
 
-const emptyResponse = { data: [], error: null, count: 0 };
-const nullResponse  = { data: null, error: null };
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-// ============================================================
-// LOCAL STORAGE HELPERS (leads ko browser me save karta hai)
-// ============================================================
-const LEADS_KEY = 'certwinx_leads';
+export const isSupabaseConfigured = Boolean(
+  SUPABASE_URL &&
+    SUPABASE_ANON_KEY &&
+    SUPABASE_URL.startsWith('http') &&
+    !SUPABASE_URL.includes('your-project-ref')
+);
 
-function loadLeads() {
-  try {
-    const raw = localStorage.getItem(LEADS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
+export const supabase = isSupabaseConfigured
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
+
+const NOT_CONFIGURED_ERROR =
+  'Database backend (Supabase) is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment.';
+
+// ----------------------------------------------------------------------------
+// AUTHENTICATION (Real Supabase Auth Only — No Hardcoded Passwords)
+// ----------------------------------------------------------------------------
+export async function signIn(email, password) {
+  if (!isSupabaseConfigured) {
+    return { success: false, error: NOT_CONFIGURED_ERROR };
   }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: String(email || '').trim().toLowerCase(),
+    password: String(password || ''),
+  });
+  if (error) return { success: false, error: error.message };
+  return { success: true, data };
 }
 
-function saveLeads(leads) {
-  try {
-    localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
-  } catch (err) {
-    console.error('Failed to save leads:', err);
+export async function signUp(email, password, fullName = '') {
+  if (!isSupabaseConfigured) {
+    return { success: false, error: NOT_CONFIGURED_ERROR };
   }
+  const { data, error } = await supabase.auth.signUp({
+    email: String(email || '').trim().toLowerCase(),
+    password: String(password || ''),
+    options: {
+      data: { full_name: String(fullName || '').trim() },
+    },
+  });
+  if (error) return { success: false, error: error.message };
+  return { success: true, data };
 }
 
-// ============================================================
-// EMAIL SENDER
-// ============================================================
-async function sendEmail(payload) {
+export async function resetPassword(email) {
+  if (!isSupabaseConfigured) {
+    return { success: false, error: NOT_CONFIGURED_ERROR };
+  }
+  const redirectTo =
+    typeof window !== 'undefined' ? `${window.location.origin}/client/login` : undefined;
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    String(email || '').trim().toLowerCase(),
+    { redirectTo }
+  );
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function signOut() {
+  if (!isSupabaseConfigured) return { success: true };
+  const { error } = await supabase.auth.signOut();
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function getSession() {
+  if (!isSupabaseConfigured) {
+    return { success: false, session: null, configured: false };
+  }
+  const { data, error } = await supabase.auth.getSession();
+  if (error) return { success: false, session: null, error: error.message, configured: true };
+  return { success: Boolean(data?.session), session: data?.session || null, configured: true };
+}
+
+export async function getCurrentUser() {
+  const { session } = await getSession();
+  return session?.user || null;
+}
+
+export async function getUserRolesAndProfile(userId) {
+  if (!isSupabaseConfigured || !userId) return { profile: null, roles: [] };
+  const [{ data: profile }, { data: roleRows }] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+    supabase
+      .from('user_roles')
+      .select('roles(slug, name)')
+      .eq('user_id', userId),
+  ]);
+  const roles = (roleRows || []).map((r) => r.roles?.slug).filter(Boolean);
+  return { profile: profile || null, roles };
+}
+
+// ----------------------------------------------------------------------------
+// LEAD SUBMISSION (Always goes through /api/contact -> PostgreSQL + Email)
+// ----------------------------------------------------------------------------
+export async function submitLead(formData = {}) {
+  const payload = {
+    name: String(formData.name || formData.fullName || '').trim(),
+    phone: String(formData.phone || formData.mobile || '').trim(),
+    email: String(formData.email || '').trim(),
+    company: String(formData.company || '').trim(),
+    city: String(formData.city || '').trim(),
+    state: String(formData.state || '').trim(),
+    service: String(formData.service || formData.subject || 'IT & Digital Solutions').trim(),
+    packageSlug: formData.packageSlug || formData.package_slug || null,
+    budgetRange: formData.budgetRange || formData.budget_range || '',
+    message: String(formData.message || '').trim(),
+    source:
+      formData.source ||
+      (typeof window !== 'undefined' ? window.location.pathname : 'website'),
+    utm_source: formData.utm_source || null,
+    utm_medium: formData.utm_medium || null,
+    utm_campaign: formData.utm_campaign || null,
+    consent: formData.consent !== false,
+  };
+
   try {
     const response = await fetch('/api/contact', {
       method: 'POST',
@@ -48,250 +139,142 @@ async function sendEmail(payload) {
     });
 
     const contentType = response.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Failed to send enquiry');
-      return { success: true, data: result };
+    const result = contentType.includes('application/json')
+      ? await response.json()
+      : { success: response.ok };
+
+    if (!response.ok || result.success === false) {
+      return {
+        success: false,
+        error: result.error || `Request failed with status ${response.status}`,
+      };
     }
-    if (response.ok) {
-      return { success: true, data: { status: 'ok' } };
-    }
-    throw new Error(`Enquiry service responded with status: ${response.status}`);
+
+    return {
+      success: true,
+      referenceNo: result.referenceNo || null,
+      databaseSaved: Boolean(result.databaseSaved),
+      emailSent: Boolean(result.emailSent),
+      emailError: result.emailError || null,
+      mode: result.mode || 'server',
+      message: result.message || 'Your inquiry has been submitted successfully.',
+      data: result.data || payload,
+    };
   } catch (err) {
-    console.warn('ℹ️ Email dispatch notice:', err.message);
-    return { success: false, error: err.message };
+    return {
+      success: false,
+      error: err?.message || 'Unable to reach inquiry server. Please use WhatsApp or email directly.',
+    };
   }
 }
 
-// ============================================================
-// ⭐ LEAD SUBMISSION (LeadForm, LeadPopup, Consultation use karte hain)
-// ============================================================
-export async function submitLead(formData = {}) {
-  console.log('📤 Submitting lead to CertWinX:', formData);
-
-  const name = formData.name || formData.fullName || formData.username || formData.contactName || 'Valued Entrepreneur';
-  const phone = formData.phone || formData.mobile || formData.contact || formData.whatsapp || '';
-  const email = formData.email || '';
-  const company = formData.company || formData.businessName || formData.firmName || formData.startupName || '';
-  const city = formData.city || formData.state || formData.location || '';
-  const service = formData.service || formData.subject || formData.inquiryType || 'Startup & Tax Exemption Advisory';
-  const message = formData.message || formData.requirement || formData.details || formData.notes || `Advisory inquiry for ${service}`;
-  const source = formData.source || (typeof window !== 'undefined' ? window.location.pathname : 'CertWinX Web App');
-
-  const lead = {
-    id: Date.now().toString() + Math.random().toString(36).slice(2, 8),
-    name,
-    email,
-    phone,
-    company,
-    city,
-    service,
-    subject: service,
-    message,
-    source,
-    status: 'new',
-    createdAt: new Date().toISOString(),
-  };
-
-  // 1. LocalStorage me save karo (Persistent local record)
-  const leads = loadLeads();
-  leads.unshift(lead);
-  saveLeads(leads);
-
-  // 2. Email / Backend API bhejo (Destination: info@certwinx.com)
-  const emailResult = await sendEmail({
-    name: lead.name,
-    email: lead.email,
-    phone: lead.phone,
-    company: lead.company,
-    city: lead.city,
-    service: lead.service,
-    subject: lead.subject,
-    message: lead.message,
-    source: lead.source,
-  });
-
-  return {
-    success: true,
-    data: lead,
-    emailSent: emailResult.success,
-    emailError: emailResult.error || null,
-  };
-}
-
-// ============================================================
-// ⭐ LEADS MANAGEMENT (Admin panel ke liye)
-// ============================================================
+// ----------------------------------------------------------------------------
+// ADMIN CRM HELPERS (Persistent PostgreSQL via Supabase RLS)
+// ----------------------------------------------------------------------------
 export async function getLeads() {
-  console.log('📋 getLeads called');
-  const leads = loadLeads();
-  return { success: true, data: leads, error: null };
-}
-
-export async function addLead(data) {
-  return submitLead(data);
+  if (!isSupabaseConfigured) {
+    return { success: false, data: [], error: NOT_CONFIGURED_ERROR };
+  }
+  const { data, error } = await supabase
+    .from('leads')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) return { success: false, data: [], error: error.message };
+  return { success: true, data: data || [], error: null };
 }
 
 export async function updateLead(id, updates) {
-  console.log('✏️ updateLead:', id, updates);
-  const leads = loadLeads();
-  const idx = leads.findIndex((l) => l.id === id);
-  if (idx === -1) return { success: false, error: 'Lead not found' };
-  leads[idx] = { ...leads[idx], ...updates, updatedAt: new Date().toISOString() };
-  saveLeads(leads);
-  return { success: true, data: leads[idx] };
+  if (!isSupabaseConfigured) return { success: false, error: NOT_CONFIGURED_ERROR };
+  const { data, error } = await supabase
+    .from('leads')
+    .update({ ...updates, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) return { success: false, error: error.message };
+  return { success: true, data };
 }
 
 export async function deleteLead(id) {
-  console.log('🗑️ deleteLead:', id);
-  const leads = loadLeads();
-  const filtered = leads.filter((l) => l.id !== id);
-  saveLeads(filtered);
+  if (!isSupabaseConfigured) return { success: false, error: NOT_CONFIGURED_ERROR };
+  // Soft-archive preferred; explicit permanent delete for admins
+  const { error } = await supabase.from('leads').delete().eq('id', id);
+  if (error) return { success: false, error: error.message };
   return { success: true };
 }
 
-export async function clearAllLeads() {
-  saveLeads([]);
-  return { success: true };
-}
+// ----------------------------------------------------------------------------
+// CONTROLLED LEGACY localStorage LEAD IMPORT (One-time migration tool)
+// Reads legacy `certwinx_leads` ONLY for explicit admin import & deduplication
+// ----------------------------------------------------------------------------
+const LEGACY_LEADS_KEY = 'certwinx_leads';
 
-// ============================================================
-// CONTACTS (agar aur code use karta hai)
-// ============================================================
-export async function getContacts() {
-  const leads = loadLeads();
-  return { success: true, data: leads, error: null };
-}
-
-export async function deleteContact(id) {
-  return deleteLead(id);
-}
-
-// ============================================================
-// ⭐ AUTH FUNCTIONS
-// ============================================================
-export async function signIn(email, password) {
-  console.log('🔐 Sign in attempt:', email);
-
-  const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || 'admin@certwinx.com';
-  const ADMIN_PASS  = import.meta.env.VITE_ADMIN_PASS  || 'admin123';
-
-  if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
-    const session = {
-      user: { email, role: 'admin' },
-      expires: Date.now() + 86400000,
-    };
-    localStorage.setItem('admin_session', JSON.stringify(session));
-    return { success: true, data: session };
-  }
-
-  return { success: false, error: 'Invalid credentials' };
-}
-
-export async function signOut() {
-  console.log('🔓 Sign out');
-  localStorage.removeItem('admin_session');
-  return { success: true };
-}
-
-export async function getSession() {
+export function readLegacyLocalLeads() {
+  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem('admin_session');
-    if (!raw) return { success: false, session: null };
-    const session = JSON.parse(raw);
-    if (session.expires && session.expires < Date.now()) {
-      localStorage.removeItem('admin_session');
-      return { success: false, session: null };
-    }
-    return { success: true, session };
+    const raw = window.localStorage.getItem(LEGACY_LEADS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
-    return { success: false, session: null };
+    return [];
   }
 }
 
-export async function getCurrentUser() {
-  const { session } = await getSession();
-  return session?.user || null;
+export async function importLegacyLeadsToServer() {
+  if (!isSupabaseConfigured) {
+    return { success: false, imported: 0, skipped: 0, error: NOT_CONFIGURED_ERROR };
+  }
+  const localLeads = readLegacyLocalLeads();
+  if (!localLeads.length) {
+    return { success: true, imported: 0, skipped: 0, message: 'No legacy localStorage leads found.' };
+  }
+
+  const { data: existing } = await supabase.from('leads').select('email, phone, name');
+  const existingKeys = new Set(
+    (existing || []).map((e) => `${(e.email || '').toLowerCase()}|${(e.phone || '').replace(/\D/g, '')}`)
+  );
+
+  let imported = 0;
+  let skipped = 0;
+  const rowsToInsert = [];
+
+  for (const item of localLeads) {
+    const phone = String(item.phone || item.mobile || '').trim();
+    const email = String(item.email || '').trim().toLowerCase();
+    const name = String(item.name || '').trim();
+    if (!name || (!phone && !email)) {
+      skipped++;
+      continue;
+    }
+    const key = `${email}|${phone.replace(/\D/g, '')}`;
+    if (existingKeys.has(key)) {
+      skipped++;
+      continue;
+    }
+    existingKeys.add(key);
+    rowsToInsert.push({
+      reference_no: `CWX-MIG-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      name,
+      email: email || null,
+      phone: phone || null,
+      company: item.company || null,
+      city: item.city || null,
+      service: item.service || 'Legacy Import',
+      message: item.message || '',
+      source: 'legacy_localstorage_import',
+      consent_given: false,
+      status: 'new',
+    });
+  }
+
+  if (rowsToInsert.length) {
+    const { error } = await supabase.from('leads').insert(rowsToInsert);
+    if (error) return { success: false, imported: 0, skipped, error: error.message };
+    imported = rowsToInsert.length;
+  }
+
+  return { success: true, imported, skipped };
 }
 
-// ============================================================
-// DUMMY QUERY BUILDER (crash prevention)
-// ============================================================
-const createQueryBuilder = () => {
-  const builder = {
-    select: () => builder,
-    insert: () => builder,
-    update: () => builder,
-    delete: () => builder,
-    upsert: () => builder,
-    eq: () => builder,
-    neq: () => builder,
-    gt: () => builder,
-    lt: () => builder,
-    gte: () => builder,
-    lte: () => builder,
-    like: () => builder,
-    ilike: () => builder,
-    in: () => builder,
-    is: () => builder,
-    order: () => builder,
-    limit: () => builder,
-    range: () => builder,
-    single: async () => nullResponse,
-    maybeSingle: async () => nullResponse,
-    then: (resolve) => resolve(emptyResponse),
-    catch: () => builder,
-  };
-  return builder;
-};
-
-// ============================================================
-// MAIN SUPABASE OBJECT
-// ============================================================
-export const supabase = {
-  from: () => createQueryBuilder(),
-
-  auth: {
-    getUser: async () => {
-      const user = await getCurrentUser();
-      return { data: { user }, error: null };
-    },
-    getSession: async () => {
-      const { session } = await getSession();
-      return { data: { session }, error: null };
-    },
-    signIn: signIn,
-    signInWithPassword: async ({ email, password }) => signIn(email, password),
-    signUp: async () => ({ data: null, error: { message: 'Signup disabled' } }),
-    signOut: signOut,
-    onAuthStateChange: (callback) => {
-      getSession().then(({ session }) =>
-        callback(session ? 'SIGNED_IN' : 'SIGNED_OUT', session)
-      );
-      return { data: { subscription: { unsubscribe: () => {} } } };
-    },
-  },
-
-  storage: {
-    from: () => ({
-      upload: async () => ({ data: null, error: { message: 'Storage disabled' } }),
-      download: async () => ({ data: null, error: { message: 'Storage disabled' } }),
-      remove: async () => ({ data: null, error: { message: 'Storage disabled' } }),
-      getPublicUrl: () => ({ data: { publicUrl: '' } }),
-      list: async () => ({ data: [], error: null }),
-    }),
-  },
-
-  channel: () => ({
-    on: () => ({ subscribe: () => ({ unsubscribe: () => {} }) }),
-    subscribe: () => ({ unsubscribe: () => {} }),
-    unsubscribe: () => {},
-  }),
-  removeChannel: () => {},
-
-  rpc: async () => ({ data: null, error: { message: 'RPC disabled' } }),
-};
-
-// Aliases
-export const supabaseClient = supabase;
 export default supabase;

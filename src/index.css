@@ -3,25 +3,43 @@
 @tailwind utilities;
 
 /* ============================================================
-   CERTWINX ENTERPRISE DESIGN SYSTEM
-   Official Palette: Light-Blue Primary, Deep Blue & Neutral Slate
-   Tagline: AAPKI TARAKKI KA SAATHI, BHAROSHA APKA, JIMMEDARI HUMARI
+   CERTWINX DIGITAL INTELLIGENCE UNIVERSE — DESIGN TOKENS
    ============================================================ */
 
 :root {
-  --canvas: #F2F3F4;
-  --paper: #FFFFFF;
-  --ink: #0F172A;
-  --graphite: #334155;
-  --muted: #64748B;
-  --line: #E2E8F0;
-  --blue: #1C83F3;
-  --blue-soft: #E8F3FD;
-  --blue-deep: #163A8A;
-  --sky: #A9D2F1;
-  --sky-soft: #F4F9FD;
+  --bg-primary: #030712;
+  --bg-secondary: #071426;
+  --bg-navy: #081A31;
+  --bg-card: rgba(8, 26, 49, 0.55);
+  --bg-elevated: rgba(11, 22, 40, 0.85);
+  --border-subtle: rgba(203, 213, 225, 0.12);
+  --border-strong: rgba(0, 140, 255, 0.38);
+
+  --accent-electric: #008CFF;
+  --accent-royal: #174BFF;
+  --accent-cyan: #00E5FF;
+  --accent-holo: #64D8FF;
+
+  --text-primary: #F8FAFC;
+  --text-silver: #CBD5E1;
+  --text-secondary: #94A3B8;
+
+  /* Compatibility variables */
+  --canvas: #030712;
+  --paper: #071426;
+  --ink: #F8FAFC;
+  --graphite: #CBD5E1;
+  --muted: #94A3B8;
+  --line: rgba(203, 213, 225, 0.12);
+  --blue: #008CFF;
+  --blue-soft: rgba(0, 140, 255, 0.14);
+  --blue-deep: #081A31;
+  --sky: #64D8FF;
   --emerald: #10B981;
   --amber: #F59E0B;
+
+  --radius-card: 1.25rem;
+  --radius-btn: 9999px;
 }
 
 * {
@@ -31,68 +49,68 @@
 }
 
 html {
-  scroll-behavior: auto; /* Managed by Lenis */
-  background-color: var(--canvas);
+  scroll-behavior: auto;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  color-scheme: dark;
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
+html.light-surface {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
-  background: var(--canvas);
-  color: var(--ink);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  cursor: default;
-}
-
-@media (max-width: 1024px) {
-  body {
-    cursor: auto !important;
-  }
-}
-
-/* Ensure inputs, buttons, and content elements remain fully interactive */
-input, textarea, select, option {
-  cursor: text !important;
-}
-button, a, label, [role="button"], select {
-  cursor: pointer !important;
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Sora', system-ui, -apple-system, sans-serif;
+  font-family: 'Space Grotesk', 'Sora', system-ui, -apple-system, sans-serif;
   letter-spacing: -0.025em;
-  font-weight: 700;
-  color: var(--ink);
+}
+
+.font-mono-tech {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Native inputs keep usable cursor and selection */
+input, textarea {
+  cursor: text;
+}
+button, a, select, label[for], [role="button"] {
+  cursor: pointer;
+}
+
+/* Lenis smooth scroll integration */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* Selection */
 ::selection {
-  background: var(--blue-deep);
-  color: #FFFFFF;
+  background: rgba(0, 140, 255, 0.35);
+  color: #F8FAFC;
 }
 
-/* Focus */
+/* Focus ring */
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Scrollbar */
@@ -101,17 +119,91 @@ h1, h2, h3, h4, h5, h6 {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--canvas);
+  background: #030712;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: rgba(100, 216, 255, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: rgba(0, 140, 255, 0.55);
 }
 
-/* Reduced motion */
+/* Utilities */
+.text-balance {
+  text-wrap: balance;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Brand surfaces */
+.surface-metallic {
+  background: linear-gradient(180deg, rgba(11, 22, 40, 0.78) 0%, rgba(7, 20, 38, 0.68) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+}
+
+.surface-light {
+  background: #F8FAFC;
+  color: #030712;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(125deg, #F8FAFC 0%, #64D8FF 42%, #008CFF 78%, #174BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-electric {
+  background: linear-gradient(120deg, #00E5FF 0%, #008CFF 55%, #174BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.border-gradient-subtle {
+  position: relative;
+}
+.border-gradient-subtle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), rgba(203, 213, 225, 0.08) 45%, rgba(23, 75, 255, 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Subtle tech grid backdrop */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(100, 216, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 216, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Motion intensity levels */
+html.motion-level-0 *,
+html.motion-level-0 *::before,
+html.motion-level-0 *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -120,82 +212,31 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ============================================================
-   ENTERPRISE UI UTILITIES & MICRO-GRADIENTS
-   ============================================================ */
-
-.text-balance {
-  text-wrap: balance;
+/* Split text reveal helpers */
+.split-line {
+  overflow: hidden;
+  display: block;
 }
-
-.mask-reveal {
-  clip-path: inset(0 0 100% 0);
-  will-change: clip-path;
+.split-word {
+  display: inline-block;
+  will-change: transform;
 }
-
 .reveal-line {
   overflow: hidden;
   display: block;
 }
-
 .reveal-line > span {
   display: block;
   will-change: transform;
 }
 
-.split-line {
-  overflow: hidden;
-  display: block;
-}
-
-.split-word {
-  display: inline-block;
-  will-change: transform;
-}
-
-.hairline {
-  border: 1px solid var(--line);
-}
-
-/* Subtle enterprise blue gradient (Zero gold) */
-.gradient-hero {
-  background:
-    radial-gradient(ellipse 65% 50% at 75% 20%, rgba(28, 131, 243, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 20% 80%, rgba(169, 210, 241, 0.12), transparent 60%),
-    var(--canvas);
-}
-
-.gradient-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-}
-
-.gradient-blue-card {
-  background: linear-gradient(135deg, rgba(28, 131, 243, 0.05) 0%, rgba(169, 210, 241, 0.08) 100%);
-}
-
-/* Subtle micro-texture grain (imperceptible luxury) */
-.grain::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.018;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-/* Number tabular alignment */
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hide scrollbar for Chrome, Safari, iOS and Firefox for clean touch swipe strips */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+/* Print styles for quotations & invoices */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #030712 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

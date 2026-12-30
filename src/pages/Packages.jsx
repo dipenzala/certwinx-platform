@@ -1,0 +1,182 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { Check, ArrowUpRight, Scale, Plus } from 'lucide-react';
+import { PACKAGES, PACKAGE_CATEGORIES, PRICING_DISCLOSURE } from '../data/catalog';
+import { formatINR, calculateGST } from '../lib/constants';
+import { useProjectCart } from '../context/ProjectCartContext';
+
+export default function Packages() {
+  const [activeCat, setActiveCat] = useState('website');
+  const [showGst, setShowGst] = useState(true);
+  const { compareSlugs, toggleCompare, clearCompare } = useProjectCart();
+
+  const filtered = PACKAGES.filter((p) => p.category === activeCat);
+
+  return (
+    <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-28">
+      <Helmet>
+        <title>Packages & Transparent INR Pricing — CertWinX</title>
+        <meta
+          name="description"
+          content="Explore editable starting proposals for websites, e-commerce, mobile apps, AI solutions, CRM/ERP software, digital marketing, SEO, branding, video editing, and all-in-one bundles."
+        />
+        <link rel="canonical" href="https://www.certwinx.com/packages" />
+      </Helmet>
+
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="max-w-2xl">
+            <span className="font-mono-tech text-[11px] tracking-[0.22em] uppercase text-cyanx">
+              // Editable Pricing Proposals (INR)
+            </span>
+            <h1 className="font-display text-display-lg font-bold text-ice mt-2.5">
+              Packages Built to Scale With You
+            </h1>
+            <p className="text-xs sm:text-sm text-slatex mt-3 leading-relaxed">{PRICING_DISCLOSURE}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <label className="inline-flex items-center gap-2 text-xs text-silver px-3.5 py-2 rounded-full border border-white/15 bg-white/5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showGst}
+                onChange={(e) => setShowGst(e.target.checked)}
+              />
+              <span>Show 18% GST Breakdown</span>
+            </label>
+            <Link
+              to="/build-your-package"
+              className="px-4 py-2 rounded-full bg-brand-gradient text-white text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <Plus size={14} /> Build Your Own
+            </Link>
+          </div>
+        </div>
+
+        {/* Category Tabs */}
+        <div className="overflow-x-auto no-scrollbar pb-2 mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex items-center gap-2 shrink-0 min-w-max">
+            {PACKAGE_CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setActiveCat(c.id)}
+                className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all whitespace-nowrap ${
+                  activeCat === c.id
+                    ? 'bg-[#008CFF] text-white border-cyanx/60 shadow-glow'
+                    : 'bg-white/[0.04] text-silver border-white/10 hover:border-cyanx/40'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Package Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtered.map((pkg) => {
+            const isCompared = compareSlugs.includes(pkg.slug);
+            const gstInfo = pkg.basePrice ? calculateGST({ subtotal: pkg.basePrice, gstRate: 18 }) : null;
+            return (
+              <div
+                key={pkg.slug}
+                className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between border transition-all ${
+                  pkg.isPopular
+                    ? 'bg-gradient-to-b from-[#0B2649] to-[#071426] border-cyanx/60 shadow-glow'
+                    : 'surface-metallic'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-cyanx">
+                      {pkg.billingCycle === 'monthly'
+                        ? 'Monthly Retainer'
+                        : pkg.billingCycle === 'custom'
+                          ? 'Custom Scope'
+                          : 'One-Time Project'}
+                    </span>
+                    {pkg.isPopular && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-brand-gradient text-[10px] font-semibold text-white">
+                        Most Popular
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-ice">{pkg.name}</h2>
+                  <p className="text-xs text-slatex mt-1">{pkg.subtitle}</p>
+
+                  <div className="mt-5">
+                    <p className="font-display text-3xl font-bold text-ice">
+                      {pkg.basePrice ? `${formatINR(pkg.basePrice)}${pkg.priceSuffix}` : 'Custom Quote'}
+                    </p>
+                    {showGst && gstInfo && (
+                      <p className="text-[11px] font-mono-tech text-cyanx-soft mt-1">
+                        + 18% GST ({formatINR(gstInfo.totalTax)}) = {formatINR(gstInfo.grandTotal)}
+                      </p>
+                    )}
+                    {pkg.timeline && (
+                      <p className="text-[11px] text-slatex mt-1">Est. timeline: {pkg.timeline}</p>
+                    )}
+                  </div>
+
+                  <ul className="mt-5 space-y-2 text-xs text-silver">
+                    {pkg.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2">
+                        <Check size={14} className="text-cyanx shrink-0 mt-0.5" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-white/10 space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      to={`/packages/${pkg.slug}`}
+                      className="py-2.5 rounded-full bg-brand-gradient text-white text-xs font-semibold text-center"
+                    >
+                      Details
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompare(pkg.slug)}
+                      className={`py-2.5 rounded-full border text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                        isCompared
+                          ? 'border-cyanx bg-[#008CFF]/25 text-ice'
+                          : 'border-white/15 bg-white/5 text-silver hover:text-ice'
+                      }`}
+                    >
+                      <Scale size={12} /> {isCompared ? 'Added' : 'Compare'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Sticky Comparison Bar (Up to 4 packages) */}
+      {compareSlugs.length > 0 && (
+        <div className="fixed bottom-16 lg:bottom-6 left-1/2 -translate-x-1/2 z-[460] w-[calc(100%-24px)] max-w-2xl">
+          <div className="rounded-2xl bg-[#071426]/95 backdrop-blur-xl border border-cyanx/50 shadow-glow-lg px-4 py-3 flex items-center justify-between gap-3">
+            <div className="text-xs text-ice">
+              <strong className="text-cyanx">{compareSlugs.length}/4</strong> selected for comparison
+            </div>
+            <div className="flex items-center gap-2">
+              <button onClick={clearCompare} className="text-xs text-slatex hover:text-ice px-2">
+                Clear
+              </button>
+              <Link
+                to="/compare-packages"
+                className="px-4 py-2 rounded-full bg-brand-gradient text-white text-xs font-semibold inline-flex items-center gap-1"
+              >
+                Compare Now <ArrowUpRight size={13} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
