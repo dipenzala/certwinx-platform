@@ -3,12 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Menu, X, ChevronDown, ArrowUpRight, Search, Globe, Smartphone,
   Code2, Cpu, Workflow, TrendingUp, Palette, Video, Cloud,
-  ShieldCheck, Compass, User, MessageCircle,
+  ShieldCheck, Compass, User, MessageCircle, Volume2, VolumeX,
 } from 'lucide-react';
 import Logo from '../ui/Logo';
 import GlobalSearchModal from './GlobalSearchModal';
 import { SERVICE_CATEGORIES } from '../../data/catalog';
 import { getWhatsAppLink } from '../../lib/constants';
+import { useExperience } from '../../experience/core/ExperienceContext';
 
 const ICON_MAP = {
   Globe, Smartphone, Code2, Cpu, Workflow, TrendingUp,
@@ -18,16 +19,17 @@ const ICON_MAP = {
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services', mega: true },
+  { label: '3D City', to: '/experience' },
   { label: 'AI Solutions', to: '/ai-solutions' },
   { label: 'Our Work', to: '/portfolio' },
   { label: 'Packages', to: '/packages' },
   { label: 'Industries', to: '/industries' },
   { label: 'Company', to: '/about' },
-  { label: 'Insights', to: '/blog' },
   { label: 'Contact', to: '/contact' },
 ];
 
 export default function Header({ onMenuToggle }) {
+  const { soundEnabled, toggleSound } = useExperience();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
@@ -84,7 +86,7 @@ export default function Header({ onMenuToggle }) {
         <div
           className={`pointer-events-auto max-w-[1440px] mx-auto rounded-2xl transition-all duration-300 border ${
             scrolled
-              ? 'bg-[#030712]/88 backdrop-blur-2xl border-white/15 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.85)]'
+              ? 'bg-[#030712]/90 backdrop-blur-2xl border-white/15 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.85)]'
               : 'bg-[#071426]/70 backdrop-blur-xl border-white/10'
           }`}
         >
@@ -133,7 +135,7 @@ export default function Header({ onMenuToggle }) {
                           onMouseEnter={openMega}
                           onMouseLeave={closeMegaDelayed}
                         >
-                          <div className="rounded-3xl bg-[#071426]/98 backdrop-blur-2xl border border-white/15 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.9)] overflow-hidden grid grid-cols-12">
+                          <div className="rounded-3xl bg-[#071426]/95 backdrop-blur-2xl border border-white/15 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.9)] overflow-hidden grid grid-cols-12">
                             {/* Left: 12 Categories */}
                             <div className="col-span-5 bg-[#030712]/70 p-3 border-r border-white/10 max-h-[460px] overflow-y-auto no-scrollbar">
                               <p className="font-mono-tech text-[9px] tracking-[0.2em] uppercase text-slatex px-3 py-1.5">
@@ -243,6 +245,20 @@ export default function Header({ onMenuToggle }) {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                onClick={toggleSound}
+                aria-label={soundEnabled ? 'Mute interface sound' : 'Enable interface sound'}
+                title={soundEnabled ? 'Sound On' : 'Sound Off (optional)'}
+                className={`p-2 rounded-full border transition-colors ${
+                  soundEnabled
+                    ? 'border-[#00E5FF]/60 bg-[#005FFF]/25 text-[#00E5FF]'
+                    : 'border-white/10 bg-white/5 text-silver hover:text-ice'
+                }`}
+              >
+                {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search CertWinX"
                 className="p-2 rounded-full border border-white/10 bg-white/5 text-silver hover:text-ice hover:border-cyanx/40 transition-colors"
@@ -284,7 +300,7 @@ export default function Header({ onMenuToggle }) {
 
       {/* Mobile Full-Screen Navigation */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-[700] xl:hidden bg-[#030712]/98 backdrop-blur-2xl flex flex-col">
+        <div className="fixed inset-0 z-[700] xl:hidden bg-[#030712]/95 backdrop-blur-2xl flex flex-col">
           <div className="px-5 h-16 border-b border-white/10 flex items-center justify-between shrink-0">
             <Logo size="sm" showWordmark />
             <button

@@ -17,16 +17,17 @@ import {
   BLOG_POSTS,
 } from '../data/content';
 import ScrollStory3D from '../components/motion/ScrollStory3D';
+import { useExperience } from '../experience/core/ExperienceContext';
 
-const IntelligenceCore = lazy(() => import('../components/three/IntelligenceCore'));
+const HeroWinxScene = lazy(() => import('../experience/scenes/HeroWinxScene'));
 
-const HERO_SERVICE_NODES = [
-  { id: 'ai', label: 'AI Core' },
-  { id: 'web', label: 'Web' },
-  { id: 'app', label: 'Mobile' },
-  { id: 'software', label: 'Software' },
-  { id: 'cloud', label: 'Cloud' },
-  { id: 'server', label: 'Servers' },
+const WINX_POSES = [
+  { id: 'idle', label: 'Idle' },
+  { id: 'greeting', label: 'Greet' },
+  { id: 'presenting', label: 'Project Holo' },
+  { id: 'services', label: 'Tech Orbit' },
+  { id: 'thinking', label: 'Thinking' },
+  { id: 'listening', label: 'Listening' },
 ];
 
 const ICON_MAP = {
@@ -35,113 +36,115 @@ const ICON_MAP = {
 };
 
 export default function Home() {
-  const [activeNode, setActiveNode] = useState('ai');
+  const { winxState, setWinxState, sound } = useExperience();
   const [openFaq, setOpenFaq] = useState(0);
   const bundles = PACKAGES.filter((p) => p.category === 'bundle');
   const featuredWeb = PACKAGES.filter((p) => p.category === 'website').slice(0, 3);
 
   return (
-    <div className="bg-[#030712] text-ice">
+    <div className="bg-[#020305] text-ice">
       <Helmet>
-        <title>CertWinX — We Engineer Intelligence. We Build the Future.</title>
+        <title>CertWinX — We Engineer Digital Worlds | AI, 3D Web & Software</title>
         <meta
           name="description"
-          content="From AI-powered software and immersive 3D websites to mobile applications, automation, and digital growth, CertWinX Private Limited transforms ambitious ideas into intelligent digital experiences."
+          content="CertWinX brings software, artificial intelligence, design, 3D WebGL experiences, and digital growth together to build extraordinary business platforms."
         />
         <link rel="canonical" href="https://www.certwinx.com/" />
       </Helmet>
 
       {/* =====================================================================
-          03. HERO — THE DIGITAL INTELLIGENCE ENGINE
+          06. HERO — WINX HUMANOID AI AMBASSADOR & EDITORIAL TYPOGRAPHY
           ===================================================================== */}
-      <section className="relative pt-28 sm:pt-32 lg:pt-36 pb-16 lg:pb-24 overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-45" />
-        <div className="pointer-events-none absolute -top-24 left-1/4 w-[620px] h-[420px] rounded-full bg-[#008CFF]/18 blur-[130px]" />
-        <div className="pointer-events-none absolute bottom-0 right-10 w-[480px] h-[380px] rounded-full bg-[#174BFF]/18 blur-[130px]" />
+      <section className="relative pt-24 sm:pt-28 lg:pt-32 pb-14 lg:pb-20 overflow-hidden bg-[#020305]">
+        <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-35" />
+        <div className="pointer-events-none absolute -top-24 left-1/4 w-[620px] h-[420px] rounded-full bg-[#005FFF]/18 blur-[130px]" />
+        <div className="pointer-events-none absolute bottom-0 right-10 w-[520px] h-[420px] rounded-full bg-[#00E5FF]/12 blur-[140px]" />
 
-        <div className="relative max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+        <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-4 items-center">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-6 space-y-6 z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyanx/30 bg-[#071426]/80 backdrop-blur-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyanx animate-pulse" />
-              <span className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] text-cyanx-soft uppercase">
-                {SITE.heroLabel}
+          <div className="lg:col-span-6 space-y-5 z-10">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#00E5FF]/35 bg-[#071426]/80 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
+              <span className="font-mono-tech text-[10px] sm:text-[11px] tracking-[0.22em] text-[#DDEBFF] uppercase">
+                AI-POWERED · HUMAN-CENTERED · FUTURE-READY
               </span>
             </div>
 
-            <h1 className="font-display text-hero-xl font-bold tracking-[-0.04em] leading-[0.97] text-ice">
-              {SITE.heroHeadlineTop}
+            <h1 className="font-display text-hero-xl font-bold tracking-[-0.045em] leading-[0.94] text-white uppercase">
+              WE ENGINEER
               <br />
-              <span className="text-gradient-electric">{SITE.heroHeadlineAccent}</span>
+              <span className="text-gradient-electric">DIGITAL</span>
               <br />
-              {SITE.heroHeadlineBottom}
+              WORLDS.
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-silver leading-relaxed max-w-xl">
-              {SITE.heroDescription}
+            <p className="text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed max-w-xl">
+              CertWinX brings software, artificial intelligence, design and digital growth together to create extraordinary business experiences.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/contact"
+                onMouseEnter={() => { setWinxState('presenting'); sound.playHover(); }}
+                onMouseLeave={() => setWinxState('idle')}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glow hover:opacity-95 transition-opacity"
               >
-                <span>Start Your Project</span>
+                <span>Start a Project</span>
                 <ArrowUpRight size={15} />
               </Link>
-              <Link
-                to="/portfolio"
+              <a
+                href="#story"
+                onMouseEnter={() => { setWinxState('services'); sound.playHover(); }}
+                onMouseLeave={() => setWinxState('idle')}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-ice text-sm font-semibold transition-colors"
               >
-                <span>Explore Our Work</span>
-              </Link>
+                <span>Explore Our Universe</span>
+              </a>
               <Link
-                to="/cost-calculator"
-                className="inline-flex items-center gap-2 px-4 py-3.5 text-sm font-medium text-cyanx-soft hover:text-cyanx transition-colors"
+                to="/experience"
+                onMouseEnter={() => { setWinxState('greeting'); sound.playHover(); }}
+                onMouseLeave={() => setWinxState('idle')}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-[#00E5FF]/40 bg-[#005FFF]/15 hover:bg-[#005FFF]/30 text-[#DDEBFF] text-sm font-semibold transition-colors"
               >
-                <Calculator size={15} />
-                <span>Calculate Project Cost</span>
+                <Sparkles size={14} className="text-[#00E5FF]" />
+                <span>Enter CertWinX City</span>
               </Link>
             </div>
 
-            {/* Compact Interactive Service Node Selector */}
+            {/* Interactive WINX Pose Controller */}
             <div className="pt-4 border-t border-white/10">
-              <p className="font-mono-tech text-[9.5px] tracking-[0.2em] uppercase text-slatex mb-2.5">
-                Inspect Intelligence Core Module
+              <p className="font-mono-tech text-[9.5px] tracking-[0.2em] uppercase text-slate-400 mb-2.5">
+                WINX State Controller · Active: <span className="text-[#00E5FF]">{winxState}</span>
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {HERO_SERVICE_NODES.map((n) => (
+                {WINX_POSES.map((p) => (
                   <button
-                    key={n.id}
+                    key={p.id}
                     type="button"
-                    onClick={() => setActiveNode(n.id)}
+                    onClick={() => { setWinxState(p.id); sound.playConfirm(); }}
                     className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                      activeNode === n.id
-                        ? 'border-cyanx bg-[#008CFF]/25 text-ice'
-                        : 'border-white/10 bg-white/[0.03] text-slatex hover:text-ice'
+                      winxState === p.id
+                        ? 'border-[#00E5FF] bg-[#005FFF]/35 text-white'
+                        : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'
                     }`}
                   >
-                    {n.label}
+                    {p.label}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Right: Real-Time Three.js Intelligence Engine */}
+          {/* Right: Real-Time WINX 3D Humanoid AI Ambassador */}
           <div className="lg:col-span-6 relative">
             <Suspense
               fallback={
-                <div className="h-[360px] sm:h-[460px] rounded-3xl border border-white/10 bg-[#071426]/60 flex items-center justify-center">
-                  <img
-                    src="/certwinx-logo-512.webp"
-                    alt="CertWinX Intelligence Engine"
-                    className="h-40 w-auto object-contain opacity-90"
-                  />
+                <div className="h-[380px] sm:h-[480px] lg:h-[600px] rounded-3xl border border-white/10 bg-[#071426]/60 flex items-center justify-center">
+                  <img src="/certwinx-logo-512.webp" alt="WINX AI Ambassador" className="h-40 w-auto object-contain opacity-90" />
                 </div>
               }
             >
-              <IntelligenceCore activeService={activeNode} onSelectService={setActiveNode} />
+              <HeroWinxScene />
             </Suspense>
           </div>
         </div>

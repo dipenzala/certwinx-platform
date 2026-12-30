@@ -1,17 +1,30 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Check, ArrowUpRight, Scale, Plus } from 'lucide-react';
+import { Check, ArrowUpRight, Scale, Plus, Box } from 'lucide-react';
 import { PACKAGES, PACKAGE_CATEGORIES, PRICING_DISCLOSURE } from '../data/catalog';
 import { formatINR, calculateGST } from '../lib/constants';
 import { useProjectCart } from '../context/ProjectCartContext';
 
+const PackageHolo3D = lazy(() => import('../experience/scenes/PackageHolo3D'));
+
+const HOLO_TIERS = [
+  { id: 'starter', label: 'Starter', name: 'Starter Website', price: 9999, slug: 'starter-website', desc: 'Compact crystal cube' },
+  { id: 'business', label: 'Business', name: 'Business Website', price: 24999, slug: 'business-website', desc: 'Layered tech structure' },
+  { id: 'premium', label: 'Premium', name: 'Premium Website', price: 49999, slug: 'premium-website', desc: 'Rotating intelligence reactor' },
+  { id: 'elite', label: 'Elite 3D', name: 'Elite 3D Experience', price: 99999, slug: 'elite-3d-experience', desc: 'Metallic energy core' },
+  { id: 'enterprise', label: 'Enterprise', name: 'Enterprise Experience', price: 199999, slug: 'enterprise-experience', desc: 'Digital ecosystem' },
+];
+
 export default function Packages() {
   const [activeCat, setActiveCat] = useState('website');
   const [showGst, setShowGst] = useState(true);
+  const [holoTier, setHoloTier] = useState('premium');
+  const [show3D, setShow3D] = useState(true);
   const { compareSlugs, toggleCompare, clearCompare } = useProjectCart();
 
   const filtered = PACKAGES.filter((p) => p.category === activeCat);
+  const activeHolo = HOLO_TIERS.find((h) => h.id === holoTier) || HOLO_TIERS[2];
 
   return (
     <div className="min-h-screen bg-[#030712] text-ice pt-28 sm:pt-32 pb-28">
@@ -51,6 +64,58 @@ export default function Packages() {
               <Plus size={14} /> Build Your Own
             </Link>
           </div>
+        </div>
+
+        {/* 3D Holographic Product Configurator */}
+        <div className="mb-10 rounded-3xl border border-[#00E5FF]/25 bg-gradient-to-br from-[#071426]/90 to-[#020305] p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#00E5FF] inline-flex items-center gap-1.5">
+              <Box size={13} /> Holographic 3D Package Configurator
+            </span>
+            <button
+              type="button"
+              onClick={() => setShow3D((v) => !v)}
+              className="text-[11px] text-slate-300 hover:text-white underline"
+            >
+              {show3D ? 'Switch to Table Only' : 'Show 3D Configurator'}
+            </button>
+          </div>
+          {show3D && (
+            <div className="grid md:grid-cols-12 gap-6 items-center">
+              <div className="md:col-span-5">
+                <Suspense fallback={<div className="h-[220px] rounded-2xl bg-[#020305] border border-white/10" />}>
+                  <PackageHolo3D tier={holoTier} />
+                </Suspense>
+              </div>
+              <div className="md:col-span-7 space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {HOLO_TIERS.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setHoloTier(t.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
+                        holoTier === t.id ? 'bg-[#005FFF] border-[#00E5FF] text-white' : 'bg-white/5 border-white/10 text-slate-300'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-white">{activeHolo.name}</h2>
+                  <p className="text-xs text-slate-400 mt-0.5">3D Artifact: {activeHolo.desc}</p>
+                  <p className="font-display text-3xl font-bold text-[#00E5FF] mt-2">
+                    {formatINR(activeHolo.price)}{activeHolo.id === 'enterprise' ? '+' : ''}
+                    <span className="text-xs text-slate-400 font-normal ml-1.5">+ GST (editable proposal)</span>
+                  </p>
+                </div>
+                <Link to={`/packages/${activeHolo.slug}`} className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-gradient text-white text-xs font-semibold">
+                  Inspect {activeHolo.label} Scope <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Category Tabs */}

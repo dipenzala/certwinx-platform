@@ -2,12 +2,13 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeMotionProvider } from './context/ThemeMotionContext';
+import { ExperienceProvider } from './experience/core/ExperienceContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProjectCartProvider } from './context/ProjectCartContext';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import MobileStickyNav from './components/layout/MobileStickyNav';
-import CustomCursor from './components/motion/CustomCursor';
+import FluidCursor from './experience/effects/FluidCursor';
 import ScrollProgress from './components/motion/ScrollProgress';
 import Preloader from './components/ui/Preloader';
 import FloatingAssistant from './components/ui/FloatingAssistant';
@@ -17,6 +18,7 @@ import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ScrollTrigger } from './lib/gsap';
 
 const Home = lazy(() => import('./pages/Home'));
+const ExperienceCity = lazy(() => import('./pages/ExperienceCity'));
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
@@ -100,6 +102,7 @@ function AppRoutes() {
     <ErrorBoundary routeKey={location.pathname}>
       <Routes location={location}>
         <Route path="/" element={<Home />} />
+        <Route path="/experience" element={<ExperienceCity />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServiceDetail />} />
@@ -201,8 +204,8 @@ function AppShell() {
 
       <ToastContainer />
 
-      <div className="relative min-h-screen bg-[#030712] text-[#F8FAFC]">
-        {!isWorkspace && <CustomCursor />}
+      <div className="relative min-h-screen bg-[#020305] text-[#F8FAFC]">
+        {!isWorkspace && <FluidCursor />}
         {!isWorkspace && <ScrollProgress />}
         {!isWorkspace && <Header onMenuToggle={setMobileMenuOpen} />}
 
@@ -224,14 +227,16 @@ export default function App() {
   return (
     <HelmetProvider>
       <ThemeMotionProvider>
-        <AuthProvider>
-          <ProjectCartProvider>
-            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-              <ScrollReset />
-              <AppShell />
-            </Router>
-          </ProjectCartProvider>
-        </AuthProvider>
+        <ExperienceProvider>
+          <AuthProvider>
+            <ProjectCartProvider>
+              <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <ScrollReset />
+                <AppShell />
+              </Router>
+            </ProjectCartProvider>
+          </AuthProvider>
+        </ExperienceProvider>
       </ThemeMotionProvider>
     </HelmetProvider>
   );

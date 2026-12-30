@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Sparkles, X, Send, MessageCircle, ArrowUpRight, Loader2, ShieldCheck } from 'lucide-react';
 import { getWhatsAppLink } from '../../lib/constants';
 import { submitLead } from '../../lib/supabase';
+import { useExperience } from '../../experience/core/ExperienceContext';
 
 const QUICK_PROMPTS = [
   'I own a restaurant and want more online orders',
@@ -12,6 +13,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function FloatingAssistant() {
+  const { setWinxState, sound } = useExperience();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -35,6 +37,17 @@ export default function FloatingAssistant() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
+
+  // Sync WINX 3D character pose with WinX AI drawer & thinking state
+  useEffect(() => {
+    if (!open) {
+      setWinxState('idle');
+    } else if (loading) {
+      setWinxState('thinking');
+    } else {
+      setWinxState('listening');
+    }
+  }, [open, loading, setWinxState]);
 
   // Allow global triggers to open WinX AI
   useEffect(() => {
@@ -131,7 +144,7 @@ export default function FloatingAssistant() {
           role="dialog"
           aria-modal="true"
           aria-label="WinX AI Consultant"
-          className="mb-3 w-[calc(100vw-32px)] sm:w-[400px] max-h-[76vh] rounded-3xl bg-[#071426]/98 backdrop-blur-2xl border border-[#00E5FF]/30 shadow-glow-lg flex flex-col overflow-hidden"
+          className="mb-3 w-[calc(100vw-32px)] sm:w-[400px] max-h-[76vh] rounded-3xl bg-[#071426]/95 backdrop-blur-2xl border border-[#00E5FF]/30 shadow-glow-lg flex flex-col overflow-hidden"
         >
           {/* Header */}
           <div className="px-4 py-3.5 bg-[#030712]/90 border-b border-white/10 flex items-center justify-between">
@@ -308,7 +321,13 @@ export default function FloatingAssistant() {
       {/* Miniature Floating Intelligence Core Launcher */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOpen((v) => {
+            const next = !v;
+            sound?.playConfirm?.();
+            return next;
+          });
+        }}
         aria-label="Open WinX AI consultant"
         className="group inline-flex items-center gap-2.5 h-12 px-3.5 lg:px-4 rounded-full bg-[#071426]/95 border border-[#00E5FF]/40 text-ice shadow-glow-cyan hover:scale-[1.03] transition-transform"
       >
