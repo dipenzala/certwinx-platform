@@ -124,6 +124,8 @@ function AppRoutes() {
         <Route path="/experience/laboratory" element={<CreativeLab />} />
         <Route path="/lab" element={<CreativeLab />} />
         <Route path="/lab/:slug" element={<CreativeLab />} />
+        <Route path="/creative-lab" element={<CreativeLab />} />
+        <Route path="/creative-lab/:slug" element={<CreativeLab />} />
         <Route path="/demos" element={<DemoCentre />} />
         <Route path="/demos/:slug" element={<DemoCentre />} />
         <Route path="/ai-tools" element={<AIToolsHub />} />

@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, X, Send, MessageCircle, ArrowUpRight, Loader2, ShieldCheck } from 'lucide-react';
 import { getWhatsAppLink } from '../../lib/constants';
-import { submitLead } from '../../lib/supabase';
 import { useExperience } from '../../experience/core/ExperienceContext';
 
 const QUICK_PROMPTS = [
@@ -116,24 +115,32 @@ export default function FloatingAssistant() {
       setLeadStatus('Name and phone number are required.');
       return;
     }
-    setLeadStatus('Saving...');
+    setLeadStatus('Sending email...');
     const summary = messages
       .filter((m) => m.role === 'user')
       .map((m) => m.content)
       .join(' | ');
-    const res = await submitLead({
-      name: leadForm.name,
-      phone: leadForm.phone,
-      service: 'WinX AI Consultation Request',
-      message: summary || 'Requested callback from WinX AI assistant.',
-      source: 'winx-ai',
-      consent: true,
-    });
-    if (res.success) {
-      setLeadStatus(`Saved! Ref: ${res.referenceNo || 'Confirmed'}`);
-      setShowLeadCapture(false);
-    } else {
-      setLeadStatus(res.error || 'Could not submit inquiry.');
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: leadForm.name,
+          phone: leadForm.phone,
+          service: 'WinX AI Consultation Request',
+          message: summary || 'Requested callback from WinX AI assistant.',
+          source: 'winx-ai',
+        }),
+      });
+      const res = await r.json().catch(() => ({}));
+      if (r.ok && res.success && res.emailSent) {
+        setLeadStatus(`Email sent! Ref: ${res.referenceNo}`);
+        setShowLeadCapture(false);
+      } else {
+        setLeadStatus(res.error || 'Email service unavailable — please use WhatsApp below.');
+      }
+    } catch {
+      setLeadStatus('Could not reach email server — please use WhatsApp below.');
     }
   };
 
