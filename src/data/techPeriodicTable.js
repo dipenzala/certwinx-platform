@@ -1,0 +1,43 @@
+// ============================================================================
+// INTERACTIVE TECHNOLOGY PERIODIC TABLE — 30 Core Technologies
+// Layouts: Periodic Table | Sphere | Helix | Galaxy | Category
+// ============================================================================
+
+export const TECH_ELEMENTS = [
+  { sym: 'Re', num: 1, name: 'React', category: 'Frontend', color: '#00E5FF', desc: 'Component-driven UI library powering modern SPAs, portals, and interactive dashboards.', usedIn: 'Websites, SaaS, Admin & Client Portals', serviceSlug: 'website-development', demoSlug: 'crm' },
+  { sym: 'Nx', num: 2, name: 'Next.js', category: 'Frontend', color: '#00E5FF', desc: 'Full-stack React framework supporting SSR, SSG, edge routes, and SEO-first rendering.', usedIn: 'Corporate Websites, E-commerce, SaaS', serviceSlug: 'website-development', demoSlug: 'ecommerce' },
+  { sym: 'Vu', num: 3, name: 'Vue.js', category: 'Frontend', color: '#00E5FF', desc: 'Progressive frontend framework ideal for crisp admin tools and reactive interfaces.', usedIn: 'Internal Tools, Portals', serviceSlug: 'website-development', demoSlug: 'project-management' },
+  { sym: 'An', num: 4, name: 'Angular', category: 'Frontend', color: '#00E5FF', desc: 'Structured TypeScript framework suited to complex enterprise applications.', usedIn: 'Enterprise ERPs & Banking Portals', serviceSlug: 'software-development', demoSlug: 'erp' },
+  { sym: 'Ts', num: 5, name: 'TypeScript', category: 'Frontend', color: '#00E5FF', desc: 'Typed JavaScript ensuring predictable API contracts and maintainable large codebases.', usedIn: 'All Web, Mobile & Backend Systems', serviceSlug: 'software-development', demoSlug: 'billing' },
+  { sym: 'Tw', num: 6, name: 'Tailwind CSS', category: 'Frontend', color: '#00E5FF', desc: 'Utility-first design system engine for responsive, token-driven interfaces.', usedIn: 'Design Systems & Custom UI', serviceSlug: 'ui-ux-design', demoSlug: 'ecommerce' },
+
+  { sym: '3J', num: 7, name: 'Three.js', category: '3D & Motion', color: '#64D8FF', desc: 'WebGL 3D engine driving real-time planets, products, shaders, and interactive worlds.', usedIn: '3D Flagship Websites & Configurators', serviceSlug: 'website-development', demoSlug: 'project-management' },
+  { sym: 'Wg', num: 8, name: 'WebGL / GLSL', category: '3D & Motion', color: '#64D8FF', desc: 'GPU-accelerated graphics pipeline and custom shader programming.', usedIn: 'Creative Lab, Shaders, Visual Effects', serviceSlug: 'ar-vr-development', demoSlug: 'project-management' },
+  { sym: 'Gs', num: 9, name: 'GSAP', category: '3D & Motion', color: '#64D8FF', desc: 'Precision timeline and scroll-driven animation engine for silky choreography.', usedIn: 'Interactive Product Storytelling', serviceSlug: 'website-development', demoSlug: 'ecommerce' },
+  { sym: 'Bl', num: 10, name: 'Blender', category: '3D & Motion', color: '#64D8FF', desc: '3D modeling, animation, lighting, and asset optimization studio.', usedIn: '3D Product Animation & GLB Assets', serviceSlug: 'video-production', demoSlug: 'ecommerce' },
+  { sym: 'Un', num: 11, name: 'Unity', category: '3D & Motion', color: '#64D8FF', desc: 'Real-time 2D/3D engine for interactive games, simulations, and AR/VR apps.', usedIn: 'Game Dev & Spatial Apps', serviceSlug: 'game-development', demoSlug: 'project-management' },
+  { sym: 'Fm', num: 12, name: 'Framer Motion', category: '3D & Motion', color: '#64D8FF', desc: 'Spring-based React interaction physics and smooth layout transitions.', usedIn: 'Micro-interactions & Dashboards', serviceSlug: 'ui-ux-design', demoSlug: 'crm' },
+
+  { sym: 'Nj', num: 13, name: 'Node.js', category: 'Backend', color: '#008CFF', desc: 'High-throughput JavaScript runtime for APIs, webhooks, and realtime services.', usedIn: 'REST APIs, Automations, Chat', serviceSlug: 'software-development', demoSlug: 'call-centre' },
+  { sym: 'Py', num: 14, name: 'Python', category: 'Backend', color: '#008CFF', desc: 'Versatile language for AI pipelines, FastAPI backends, automation, and analytics.', usedIn: 'AI Agents, Data Processing, Backends', serviceSlug: 'artificial-intelligence', demoSlug: 'ai-assistant' },
+  { sym: 'Fl', num: 15, name: 'Flutter', category: 'Mobile', color: '#00A8FF', desc: 'Single-codebase toolkit delivering crisp 60fps Android & iOS applications.', usedIn: 'Cross-Platform Mobile Apps', serviceSlug: 'app-development', demoSlug: 'restaurant-ordering' },
+  { sym: 'Rn', num: 16, name: 'React Native', category: 'Mobile', color: '#00A8FF', desc: 'Native-rendered mobile applications powered by React & JavaScript ecosystems.', usedIn: 'E-commerce, Booking & Field Apps', serviceSlug: 'app-development', demoSlug: 'ecommerce' },
+  { sym: 'Sw', num: 17, name: 'Swift / iOS', category: 'Mobile', color: '#00A8FF', desc: 'Apple native development ecosystem for flagship iOS applications.', usedIn: 'Native iOS Products', serviceSlug: 'app-development', demoSlug: 'hospital-management' },
+  { sym: 'Kt', num: 18, name: 'Kotlin / Android', category: 'Mobile', color: '#00A8FF', desc: 'Modern native Android engineering for performance-sensitive mobile apps.', usedIn: 'Native Android Products', serviceSlug: 'app-development', demoSlug: 'inventory-management' },
+
+  { sym: 'Pg', num: 19, name: 'PostgreSQL', category: 'Data & Cloud', color: '#005FFF', desc: 'Enterprise relational database with strict integrity, indexing, and Row Level Security.', usedIn: 'CRM, ERP, SaaS, FinTech', serviceSlug: 'cloud-infrastructure', demoSlug: 'erp' },
+  { sym: 'Sb', num: 20, name: 'Supabase', category: 'Data & Cloud', color: '#005FFF', desc: 'Managed PostgreSQL with Auth, private Storage, Realtime, and Edge Functions.', usedIn: 'Production SaaS & Portals', serviceSlug: 'cloud-infrastructure', demoSlug: 'crm' },
+  { sym: 'Mg', num: 21, name: 'MongoDB', category: 'Data & Cloud', color: '#005FFF', desc: 'Flexible document store for high-volume catalogs, logs, and content trees.', usedIn: 'CMS, Catalogs, Analytics', serviceSlug: 'cloud-infrastructure', demoSlug: 'ecommerce' },
+  { sym: 'Rd', num: 22, name: 'Redis', category: 'Data & Cloud', color: '#005FFF', desc: 'In-memory store enabling ultra-fast caching, rate limits, and job queues.', usedIn: 'API Caching & Rate Limiting', serviceSlug: 'cloud-infrastructure', demoSlug: 'call-centre' },
+  { sym: 'Aw', num: 23, name: 'AWS', category: 'Data & Cloud', color: '#005FFF', desc: 'Scalable cloud compute, object storage, CDN, and managed infrastructure.', usedIn: 'Production Deployments', serviceSlug: 'cloud-infrastructure', demoSlug: 'erp' },
+  { sym: 'Az', num: 24, name: 'Azure / GCP', category: 'Data & Cloud', color: '#005FFF', desc: 'Enterprise cloud ecosystems for hybrid workloads, AI services, and analytics.', usedIn: 'Enterprise Cloud Migration', serviceSlug: 'cloud-infrastructure', demoSlug: 'hospital-management' },
+  { sym: 'Dk', num: 25, name: 'Docker & K8s', category: 'Data & Cloud', color: '#005FFF', desc: 'Containerization and orchestration for reliable, repeatable cloud releases.', usedIn: 'DevOps & CI/CD Pipelines', serviceSlug: 'cloud-infrastructure', demoSlug: 'project-management' },
+
+  { sym: 'Ai', num: 26, name: 'AI / LLM APIs', category: 'AI & Growth', color: '#DDEBFF', desc: 'Server-side generative AI models integrated with knowledge bases and guardrails.', usedIn: 'Chatbots, Voice AI, Copilots', serviceSlug: 'artificial-intelligence', demoSlug: 'ai-assistant' },
+  { sym: 'N8', num: 27, name: 'n8n / Zapier', category: 'AI & Growth', color: '#DDEBFF', desc: 'Workflow automation engines connecting CRM, WhatsApp, email, and billing.', usedIn: 'Business Process Automation', serviceSlug: 'business-automation', demoSlug: 'crm' },
+  { sym: 'Fg', num: 28, name: 'Figma', category: 'AI & Growth', color: '#DDEBFF', desc: 'Collaborative UI/UX prototyping, component libraries, and design handoff.', usedIn: 'Product Design & Branding', serviceSlug: 'ui-ux-design', demoSlug: 'ecommerce' },
+  { sym: 'Sh', num: 29, name: 'Shopify', category: 'AI & Growth', color: '#DDEBFF', desc: 'Rapid D2C commerce platform customized with themes, apps, and checkout flows.', usedIn: 'D2C Online Stores', serviceSlug: 'ecommerce-development', demoSlug: 'ecommerce' },
+  { sym: 'Wp', num: 30, name: 'WordPress', category: 'AI & Growth', color: '#DDEBFF', desc: 'Flexible CMS powering content sites, blogs, and WooCommerce storefronts.', usedIn: 'Content Websites & SMB Stores', serviceSlug: 'website-development', demoSlug: 'ecommerce' },
+];
+
+export const TECH_CATEGORIES = ['All', 'Frontend', '3D & Motion', 'Backend', 'Mobile', 'Data & Cloud', 'AI & Growth'];

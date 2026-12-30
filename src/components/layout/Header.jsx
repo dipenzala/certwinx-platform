@@ -10,6 +10,8 @@ import GlobalSearchModal from './GlobalSearchModal';
 import { SERVICE_CATEGORIES } from '../../data/catalog';
 import { getWhatsAppLink } from '../../lib/constants';
 import { useExperience } from '../../experience/core/ExperienceContext';
+import { useMotion } from '../../context/ThemeMotionContext';
+import { SUPPORTED_LANGUAGES } from '../../data/i18n';
 
 const ICON_MAP = {
   Globe, Smartphone, Code2, Cpu, Workflow, TrendingUp,
@@ -19,17 +21,18 @@ const ICON_MAP = {
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services', mega: true },
-  { label: '3D City', to: '/experience' },
-  { label: 'AI Solutions', to: '/ai-solutions' },
-  { label: 'Our Work', to: '/portfolio' },
+  { label: 'Planet', to: '/experience/planet' },
+  { label: '3D City', to: '/experience/city' },
+  { label: 'Lab', to: '/lab' },
+  { label: 'Demos', to: '/demos' },
+  { label: 'AI Tools', to: '/ai-tools' },
   { label: 'Packages', to: '/packages' },
-  { label: 'Industries', to: '/industries' },
-  { label: 'Company', to: '/about' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'Directory', to: '/directory' },
 ];
 
 export default function Header({ onMenuToggle }) {
   const { soundEnabled, toggleSound } = useExperience();
+  const { language, setLanguage } = useMotion();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [activeCatIdx, setActiveCatIdx] = useState(0);
@@ -242,7 +245,23 @@ export default function Header({ onMenuToggle }) {
             </nav>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="hidden md:flex items-center rounded-full border border-white/10 bg-white/5 p-0.5 text-[10px] font-mono-tech">
+                {SUPPORTED_LANGUAGES.map((lng) => (
+                  <button
+                    key={lng.code}
+                    type="button"
+                    onClick={() => setLanguage(lng.code)}
+                    aria-label={`Switch language to ${lng.nativeName}`}
+                    className={`px-2 py-1 rounded-full transition-colors ${
+                      language === lng.code ? 'bg-[#005FFF] text-white' : 'text-silver hover:text-ice'
+                    }`}
+                  >
+                    {lng.label}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 onClick={toggleSound}

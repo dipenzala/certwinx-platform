@@ -19,6 +19,21 @@ import { ScrollTrigger } from './lib/gsap';
 
 const Home = lazy(() => import('./pages/Home'));
 const ExperienceCity = lazy(() => import('./pages/ExperienceCity'));
+const ExperiencePlanet = lazy(() => import('./pages/ExperiencePlanet'));
+const ExperienceRobot = lazy(() => import('./pages/ExperienceRobot'));
+const CreativeLab = lazy(() => import('./pages/CreativeLab'));
+const DemoCentre = lazy(() => import('./pages/DemoCentre'));
+const AIToolsHub = lazy(() => import('./pages/AIToolsHub'));
+const ProjectStudio = lazy(() => import('./pages/ProjectStudio'));
+const Directory = lazy(() => import('./pages/Directory'));
+const BeyondCategoryPage = lazy(() => import('./pages/BeyondCategoryPage'));
+const BeyondServiceDetail = lazy(() => import('./pages/BeyondServiceDetail'));
+const BeyondIndustries = lazy(() => import('./pages/BeyondIndustries'));
+const SolutionsHub = lazy(() => import('./pages/BeyondHubs').then((m) => ({ default: m.SolutionsHub })));
+const ProductsHub = lazy(() => import('./pages/BeyondHubs').then((m) => ({ default: m.ProductsHub })));
+const CompanyHub = lazy(() => import('./pages/BeyondHubs').then((m) => ({ default: m.CompanyHub })));
+const ResourcesHub = lazy(() => import('./pages/BeyondHubs').then((m) => ({ default: m.ResourcesHub })));
+const PackageCategoryRoute = lazy(() => import('./pages/BeyondHubs').then((m) => ({ default: m.PackageCategoryRoute })));
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
@@ -103,42 +118,88 @@ function AppRoutes() {
       <Routes location={location}>
         <Route path="/" element={<Home />} />
         <Route path="/experience" element={<ExperienceCity />} />
+        <Route path="/experience/city" element={<ExperienceCity />} />
+        <Route path="/experience/planet" element={<ExperiencePlanet />} />
+        <Route path="/experience/robot" element={<ExperienceRobot />} />
+        <Route path="/experience/laboratory" element={<CreativeLab />} />
+        <Route path="/lab" element={<CreativeLab />} />
+        <Route path="/lab/:slug" element={<CreativeLab />} />
+        <Route path="/demos" element={<DemoCentre />} />
+        <Route path="/demos/:slug" element={<DemoCentre />} />
+        <Route path="/ai-tools" element={<AIToolsHub />} />
+        <Route path="/ai-tools/:slug" element={<AIToolsHub />} />
+        <Route path="/project-studio" element={<ProjectStudio />} />
+        <Route path="/directory" element={<Directory />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
-        <Route path="/services/:slug" element={<ServiceDetail />} />
+        <Route path="/services/:slug" element={<BeyondServiceDetail />} />
 
-        {/* Dedicated Service Category Routes */}
-        <Route path="/website-development" element={<CategoryLanding categorySlug="website-development" />} />
-        <Route path="/app-development" element={<CategoryLanding categorySlug="app-development" />} />
-        <Route path="/software-development" element={<CategoryLanding categorySlug="software-development" />} />
-        <Route path="/ai-solutions" element={<CategoryLanding categorySlug="ai-solutions" />} />
-        <Route path="/automation" element={<CategoryLanding categorySlug="automation" />} />
-        <Route path="/digital-marketing" element={<CategoryLanding categorySlug="digital-marketing" />} />
-        <Route path="/seo" element={<CategoryLanding categorySlug="seo" />} />
-        <Route path="/branding" element={<CategoryLanding categorySlug="branding" />} />
-        <Route path="/video-production" element={<CategoryLanding categorySlug="video-production" />} />
-        <Route path="/cloud-services" element={<CategoryLanding categorySlug="cloud-services" />} />
-        <Route path="/cyber-security" element={<CategoryLanding categorySlug="cyber-security" />} />
+        {/* 18 Primary Service Category Routes */}
+        <Route path="/website-development" element={<BeyondCategoryPage categorySlug="website-development" />} />
+        <Route path="/app-development" element={<BeyondCategoryPage categorySlug="app-development" />} />
+        <Route path="/software-development" element={<BeyondCategoryPage categorySlug="software-development" />} />
+        <Route path="/artificial-intelligence" element={<BeyondCategoryPage categorySlug="artificial-intelligence" />} />
+        <Route path="/business-automation" element={<BeyondCategoryPage categorySlug="business-automation" />} />
+        <Route path="/digital-marketing" element={<BeyondCategoryPage categorySlug="digital-marketing" />} />
+        <Route path="/seo" element={<BeyondCategoryPage categorySlug="seo" />} />
+        <Route path="/graphic-design" element={<BeyondCategoryPage categorySlug="graphic-design" />} />
+        <Route path="/video-production" element={<BeyondCategoryPage categorySlug="video-production" />} />
+        <Route path="/branding" element={<BeyondCategoryPage categorySlug="branding" />} />
+        <Route path="/cloud-infrastructure" element={<BeyondCategoryPage categorySlug="cloud-infrastructure" />} />
+        <Route path="/cyber-security" element={<BeyondCategoryPage categorySlug="cyber-security" />} />
+        <Route path="/ecommerce-development" element={<BeyondCategoryPage categorySlug="ecommerce-development" />} />
+        <Route path="/ui-ux-design" element={<BeyondCategoryPage categorySlug="ui-ux-design" />} />
+        <Route path="/it-consulting" element={<BeyondCategoryPage categorySlug="it-consulting" />} />
+        <Route path="/game-development" element={<BeyondCategoryPage categorySlug="game-development" />} />
+        <Route path="/ar-vr-development" element={<BeyondCategoryPage categorySlug="ar-vr-development" />} />
+        <Route path="/maintenance-support" element={<BeyondCategoryPage categorySlug="maintenance-support" />} />
 
-        {/* Industries & Portfolio */}
-        <Route path="/industries" element={<Industries />} />
-        <Route path="/industries/:slug" element={<Industries />} />
+        {/* Backwards-Compatible Aliases */}
+        <Route path="/ai-solutions" element={<BeyondCategoryPage categorySlug="artificial-intelligence" />} />
+        <Route path="/automation" element={<BeyondCategoryPage categorySlug="business-automation" />} />
+        <Route path="/cloud-services" element={<BeyondCategoryPage categorySlug="cloud-infrastructure" />} />
+
+        {/* 30 Industries, Solutions, Products & Portfolio */}
+        <Route path="/industries" element={<BeyondIndustries />} />
+        <Route path="/industries/:slug" element={<BeyondIndustries />} />
+        <Route path="/solutions" element={<SolutionsHub />} />
+        <Route path="/solutions/:slug" element={<SolutionsHub />} />
+        <Route path="/products" element={<ProductsHub />} />
+        <Route path="/products/:slug" element={<ProductsHub />} />
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/portfolio/:slug" element={<Portfolio />} />
         <Route path="/case-studies" element={<CaseStudies />} />
         <Route path="/case-studies/:slug" element={<CaseStudies />} />
 
-        {/* Packages, Builder, Calculator & Quotes */}
+        {/* Packages, Builder, Estimator, Studio & Quotes */}
         <Route path="/packages" element={<Packages />} />
-        <Route path="/packages/:slug" element={<PackageDetail />} />
+        <Route path="/packages/:category" element={<PackageCategoryRoute />} />
+        <Route path="/packages/:category/:slug" element={<PackageCategoryRoute />} />
+        <Route path="/compare" element={<ComparePackages />} />
         <Route path="/compare-packages" element={<ComparePackages />} />
         <Route path="/build-your-package" element={<BuildPackage />} />
+        <Route path="/project-estimator" element={<CostCalculator />} />
         <Route path="/cost-calculator" element={<CostCalculator />} />
+        <Route path="/project-brief" element={<ProjectStudio />} />
+        <Route path="/request-proposal" element={<Contact />} />
+        <Route path="/book-consultation" element={<Consultation />} />
         <Route path="/quotation" element={<Quotation />} />
         <Route path="/consultation" element={<Consultation />} />
         <Route path="/contact" element={<Contact />} />
 
-        {/* Company & Insights */}
+        {/* Company & Resources */}
+        <Route path="/company" element={<CompanyHub section="hub" />} />
+        <Route path="/company/about" element={<CompanyHub section="about" />} />
+        <Route path="/company/team" element={<CompanyHub section="team" />} />
+        <Route path="/company/process" element={<CompanyHub section="process" />} />
+        <Route path="/company/technology" element={<CompanyHub section="technology" />} />
+        <Route path="/company/careers" element={<CompanyHub section="careers" />} />
+        <Route path="/company/partners" element={<CompanyHub section="partners" />} />
+        <Route path="/resources" element={<ResourcesHub section="hub" />} />
+        <Route path="/resources/blog" element={<ResourcesHub section="blog" />} />
+        <Route path="/resources/guides" element={<ResourcesHub section="guides" />} />
+        <Route path="/resources/glossary" element={<ResourcesHub section="glossary" />} />
+        <Route path="/resources/faqs" element={<ResourcesHub section="faqs" />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<Blog />} />
         <Route path="/careers" element={<Careers />} />
@@ -169,7 +230,6 @@ function AppRoutes() {
         <Route path="/eligibility/results" element={<RetiredRoute serviceName="Eligibility Results" />} />
         <Route path="/tools" element={<RetiredRoute serviceName="Legacy Advisory Tools" />} />
         <Route path="/tools/:toolId" element={<RetiredRoute serviceName="Legacy Advisory Tool" />} />
-        <Route path="/resources" element={<RetiredRoute serviceName="Legacy Advisory Resources" />} />
 
         <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<NotFound />} />
