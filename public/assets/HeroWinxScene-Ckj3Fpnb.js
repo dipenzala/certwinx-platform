@@ -1,0 +1,64 @@
+import{j as e,u as V,p as W}from"./index-CHqWihJi.js";import{r as s}from"./vendor-D2BFiBtA.js";import{S,D as B,Q as E,a9 as A,aa as U,ab as I,y as N,ac as T,ad as b,Y as h,V as _,Z as X}from"./react-three-fiber.esm-BhztKAnc.js";import{S as F,W as k,g as D}from"./WebGLFallback-B3qf0zP8.js";import{S as L}from"./StudioRig-C20Shfpe.js";import"./gsap-DHEcmNfn.js";const O=`
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vNormal = normalize(normalMatrix * normal);
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = -mvPos.xyz;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`,Y=`
+  uniform float uTime;
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying vec2 vUv;
+  void main() {
+    vec3 viewDir = normalize(vViewPos);
+    float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), 2.6);
+    float scan = 0.65 + 0.35 * sin(vUv.y * 90.0 - uTime * 3.5);
+    float alpha = clamp((fresnel * 0.95 + 0.08) * scan * uOpacity, 0.0, 0.95);
+    gl_FragColor = vec4(uColor * (1.1 + fresnel * 0.6), alpha);
+  }
+`,H=`
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`,Q=`
+  uniform float uTime;
+  uniform vec3 uColor;
+  uniform float uIntensity;
+  varying vec2 vUv;
+  void main() {
+    float vertical = smoothstep(0.0, 0.4, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
+    float pulse = 0.78 + 0.22 * sin(uTime * 1.4 + vUv.y * 6.0);
+    gl_FragColor = vec4(uColor, vertical * pulse * uIntensity);
+  }
+`,Z=`
+  attribute float aScale;
+  uniform float uTime;
+  uniform float uPixelRatio;
+  varying float vAlpha;
+  void main() {
+    vec3 p = position;
+    p.y += sin(uTime * 0.35 + position.x * 0.6 + position.z * 0.4) * 0.18;
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = aScale * uPixelRatio * (180.0 / -mvPos.z);
+    vAlpha = clamp(1.2 - (-mvPos.z / 24.0), 0.12, 0.95);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`,q=`
+  uniform vec3 uColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+    float glow = pow(1.0 - d * 2.0, 1.8);
+    gl_FragColor = vec4(uColor, glow * vAlpha);
+  }
+`;function J({state:o="idle",pointer:x={x:0,y:0},scrollProgress:j=0,speed:y=1}){const g=s.useRef(),m=s.useRef(),u=s.useRef(),n=s.useRef(),d=s.useRef(),p=s.useRef(1),v=s.useRef(2.4),w=s.useRef(),f=s.useRef(),M=s.useRef(),G=s.useRef(),R=s.useRef(),r=s.useMemo(()=>{const t=new T({color:"#EEF4FA",metalness:.14,roughness:.22,clearcoat:.85,clearcoatRoughness:.12}),l=new b({color:"#111827",metalness:.92,roughness:.28}),c=new b({color:"#94A3B8",metalness:.95,roughness:.18}),P=new T({color:"#030712",metalness:.2,roughness:.06,transmission:.35,clearcoat:1,transparent:!0,opacity:.92}),i=new b({color:"#00E5FF",emissive:"#00E5FF",emissiveIntensity:2,roughness:.1}),a=new b({color:"#008CFF",emissive:"#005FFF",emissiveIntensity:1.4,roughness:.2});return{ceramic:t,gunmetal:l,titanium:c,visor:P,glowCyan:i,glowBlue:a}},[]),C=s.useMemo(()=>new S({vertexShader:O,fragmentShader:Y,uniforms:{uTime:{value:0},uColor:{value:new A("#00E5FF")},uOpacity:{value:.85}},transparent:!0,depthWrite:!1,side:B}),[]);return N((t,l)=>{const c=t.clock.getElapsedTime()*y;if(C.uniforms.uTime.value=c,g.current&&(g.current.position.y=-.78+Math.sin(c*1.4)*.055,g.current.rotation.y=h.lerp(g.current.rotation.y,x.x*.18+j*.65-.15,.05)),m.current){const i=1+Math.sin(c*1.4)*.012;m.current.scale.set(i,1,i)}if(u.current){const i=o==="thinking"?-.22+Math.sin(c*.7)*.08:o==="listening"?.12:h.clamp(x.x*.55,-.58,.58),a=o==="thinking"?-.18:o==="boot"?.28:h.clamp(-x.y*.34,-.35,.32);u.current.rotation.y=h.lerp(u.current.rotation.y,i,.08),u.current.rotation.x=h.lerp(u.current.rotation.x,a,.08),u.current.rotation.z=h.lerp(u.current.rotation.z,o==="listening"?.1:-x.x*.06,.06)}if(c>v.current){const i=(c-v.current)/.16;i<1?p.current=Math.max(.08,Math.abs(Math.cos(i*Math.PI))):(p.current=1,v.current=c+2.6+Math.random()*2.8)}const P=o==="boot"?.08:p.current;if(n.current&&d.current){n.current.scale.y=h.lerp(n.current.scale.y,P,.35),d.current.scale.y=h.lerp(d.current.scale.y,P,.35);const i=h.clamp(x.x*.035,-.04,.04),a=h.clamp(x.y*.025,-.025,.025);n.current.position.x=-.175+i,d.current.position.x=.175+i,n.current.position.y=.06+a,d.current.position.y=.06+a}if(f.current&&M.current){const i=o==="presenting"||o==="services"||o==="greeting",a=i?-.95:-.12+Math.sin(c*1.1)*.03,z=i?-.22:-.18;f.current.rotation.x=h.lerp(f.current.rotation.x,a,.08),f.current.rotation.z=h.lerp(f.current.rotation.z,z,.08),M.current.rotation.x=h.lerp(M.current.rotation.x,i?-.55+Math.sin(c*2.2)*.05:-.18,.08)}if(w.current&&(w.current.rotation.x=h.lerp(w.current.rotation.x,o==="services"?-.65:-.08+Math.cos(c*1)*.03,.07)),G.current){const a=o==="presenting"||o==="listening"||o==="thinking"?1:.001;G.current.scale.lerp(new _(a,a,a),.12),G.current.rotation.y+=l*.9}if(R.current){const a=o==="services"?1:.001;R.current.scale.lerp(new _(a,a,a),.12),R.current.rotation.y+=l*1.1}}),e.jsxs("group",{ref:g,scale:1.18,children:[e.jsxs("group",{ref:m,position:[0,.35,0],children:[e.jsx("mesh",{material:r.gunmetal,children:e.jsx("cylinderGeometry",{args:[.72,.46,1.35,24]})}),e.jsx("mesh",{position:[0,.22,.16],scale:[1.18,.85,.72],material:r.ceramic,children:e.jsx("sphereGeometry",{args:[.68,32,24]})}),e.jsx("mesh",{position:[0,-.35,.04],material:r.titanium,children:e.jsx("cylinderGeometry",{args:[.48,.38,.42,20]})}),e.jsx("mesh",{position:[0,-.18,.05],material:r.gunmetal,children:e.jsx("torusGeometry",{args:[.46,.028,12,32]})}),e.jsx("mesh",{position:[0,.74,.06],rotation:[Math.PI/2,0,0],material:r.glowBlue,children:e.jsx("torusGeometry",{args:[.44,.024,14,48]})}),e.jsxs("group",{position:[0,.26,.61],children:[e.jsx("mesh",{rotation:[Math.PI/2,0,0],material:r.gunmetal,children:e.jsx("cylinderGeometry",{args:[.24,.24,.055,32]})}),e.jsx("mesh",{position:[0,0,.032],material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.19,.012,12,48]})}),[-.085,-.028,.028,.085].map((t,l)=>{const c=l===3?.16:.06+l*.05;return e.jsx("mesh",{position:[t,-.07+c/2,.036],material:l%2===0?r.glowCyan:r.titanium,children:e.jsx("boxGeometry",{args:[.036,c,.025]})},t)})]}),[-.58,.58].map(t=>e.jsx("mesh",{position:[t,.12,.25],rotation:[.2,t>0?-.35:.35,t>0?.2:-.2],material:r.glowBlue,children:e.jsx("boxGeometry",{args:[.025,.56,.04]})},t))]}),e.jsxs("group",{position:[0,1.18,.02],children:[e.jsx("mesh",{material:r.gunmetal,children:e.jsx("cylinderGeometry",{args:[.16,.22,.42,20]})}),[-.12,.12].map(t=>e.jsx("mesh",{position:[t,-.02,.06],rotation:[.08,0,t>0?.18:-.18],material:r.titanium,children:e.jsx("cylinderGeometry",{args:[.032,.032,.4,12]})},t)),e.jsx("mesh",{position:[0,.02,0],rotation:[Math.PI/2,0,0],material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.19,.012,10,32]})})]}),e.jsxs("group",{ref:u,position:[0,1.66,.05],children:[e.jsx("mesh",{scale:[.88,1.06,.96],material:r.ceramic,children:e.jsx("sphereGeometry",{args:[.48,36,28]})}),e.jsx("mesh",{position:[0,-.22,.14],scale:[.72,.55,.72],material:r.ceramic,children:e.jsx("boxGeometry",{args:[.52,.42,.46]})}),e.jsx("mesh",{position:[0,.04,.22],scale:[.84,.62,.68],material:r.visor,children:e.jsx("sphereGeometry",{args:[.46,32,24]})}),e.jsxs("group",{ref:n,position:[-.175,.06,.495],children:[e.jsx("mesh",{material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.068,.014,12,32]})}),e.jsx("mesh",{position:[0,0,.008],material:r.glowCyan,children:e.jsx("circleGeometry",{args:[.034,24]})})]}),e.jsxs("group",{ref:d,position:[.175,.06,.495],children:[e.jsx("mesh",{material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.068,.014,12,32]})}),e.jsx("mesh",{position:[0,0,.008],material:r.glowCyan,children:e.jsx("circleGeometry",{args:[.034,24]})})]}),e.jsx("mesh",{position:[0,.26,.37],rotation:[.25,0,0],material:r.glowBlue,children:e.jsx("boxGeometry",{args:[.44,.016,.03]})}),[-.44,.44].map(t=>e.jsxs("group",{position:[t,.03,0],children:[e.jsx("mesh",{rotation:[0,0,Math.PI/2],material:r.titanium,children:e.jsx("cylinderGeometry",{args:[.12,.14,.09,24]})}),e.jsx("mesh",{position:[t>0?.05:-.05,0,0],rotation:[0,Math.PI/2,0],material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.09,.012,10,28]})})]},t)),e.jsx("mesh",{position:[0,.05,-.35],material:C,children:e.jsx("torusGeometry",{args:[.66,.018,12,64]})})]}),e.jsxs("group",{ref:w,position:[-.92,.8,.04],children:[e.jsx("mesh",{material:r.gunmetal,children:e.jsx("sphereGeometry",{args:[.22,20,16]})}),e.jsx("mesh",{position:[-.08,.06,.02],scale:[1.1,.8,1],material:r.ceramic,children:e.jsx("sphereGeometry",{args:[.24,24,18]})}),e.jsx("mesh",{position:[-.12,-.44,0],rotation:[0,0,-.08],material:r.ceramic,children:e.jsx("cylinderGeometry",{args:[.13,.105,.72,18]})})]}),e.jsxs("group",{ref:f,position:[.92,.8,.04],children:[e.jsx("mesh",{material:r.gunmetal,children:e.jsx("sphereGeometry",{args:[.22,20,16]})}),e.jsx("mesh",{position:[.08,.06,.02],scale:[1.1,.8,1],material:r.ceramic,children:e.jsx("sphereGeometry",{args:[.24,24,18]})}),e.jsx("mesh",{position:[.12,-.4,0],rotation:[0,0,.08],material:r.ceramic,children:e.jsx("cylinderGeometry",{args:[.13,.105,.68,18]})}),e.jsxs("group",{ref:M,position:[.14,-.76,0],children:[e.jsx("mesh",{material:r.gunmetal,children:e.jsx("sphereGeometry",{args:[.105,16,16]})}),e.jsx("mesh",{position:[0,-.32,.04],material:r.ceramic,children:e.jsx("cylinderGeometry",{args:[.095,.072,.56,16]})}),e.jsx("mesh",{position:[0,-.58,.06],rotation:[Math.PI/2,0,0],material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.075,.01,10,24]})}),e.jsxs("group",{position:[0,-.68,.06],children:[e.jsx("mesh",{material:r.titanium,children:e.jsx("boxGeometry",{args:[.13,.12,.045]})}),[-.048,-.016,.016,.048].map((t,l)=>e.jsx("mesh",{position:[t,-.1,.015],rotation:[.25,0,0],material:r.ceramic,children:e.jsx("cylinderGeometry",{args:[.012,.009,.1+(l===1||l===2?.025:0),8]})},t))]}),e.jsxs("group",{ref:G,position:[.05,-.95,.35],scale:.001,children:[e.jsx("mesh",{material:C,children:e.jsx("planeGeometry",{args:[.72,.46]})}),e.jsx("mesh",{position:[0,0,.01],material:r.glowCyan,children:e.jsx("torusGeometry",{args:[.24,.008,8,48]})})]})]})]}),e.jsx("group",{ref:R,position:[0,.9,.9],scale:.001,children:[0,1,2,3].map(t=>{const l=t*Math.PI/2;return e.jsx("mesh",{position:[Math.cos(l)*.78,Math.sin(l)*.25,Math.sin(l)*.4],material:t%2===0?r.glowCyan:r.titanium,children:e.jsx("octahedronGeometry",{args:[.13,0]})},t)})})]})}function K({particleCount:o=2400}){const x=s.useMemo(()=>new S({vertexShader:H,fragmentShader:Q,uniforms:{uTime:{value:0},uColor:{value:new A("#00A8FF")},uIntensity:{value:.16}},transparent:!0,depthWrite:!1,blending:E,side:B}),[]),{geo:j,mat:y}=s.useMemo(()=>{const g=Math.max(200,o),m=new Float32Array(g*3),u=new Float32Array(g);for(let p=0;p<g;p++)m[p*3]=(Math.random()-.5)*20,m[p*3+1]=(Math.random()-.5)*14,m[p*3+2]=-2-Math.random()*14,u[p]=.6+Math.random()*1.4;const n=new U;n.setAttribute("position",new I(m,3)),n.setAttribute("aScale",new I(u,1));const d=new S({vertexShader:Z,fragmentShader:q,uniforms:{uTime:{value:0},uPixelRatio:{value:Math.min(window.devicePixelRatio||1,2)},uColor:{value:new A("#64D8FF")}},transparent:!0,depthWrite:!1,blending:E});return{geo:n,mat:d}},[o]);return N(g=>{const m=g.clock.getElapsedTime();x.uniforms.uTime.value=m,y.uniforms.uTime.value=m}),e.jsxs(e.Fragment,{children:[e.jsx("points",{geometry:j,material:y}),e.jsx("mesh",{position:[-2.2,2.2,-3.5],rotation:[0,0,-.35],material:x,children:e.jsx("planeGeometry",{args:[2.8,12]})}),e.jsx("mesh",{position:[2.6,2,-4.2],rotation:[0,0,.28],material:x,children:e.jsx("planeGeometry",{args:[2.2,11]})})]})}function ie({scrollProgress:o=0}){const{motionLevel:x,settings:j}=V(),{winxState:y}=W(),[g,m]=s.useState({x:0,y:0}),u=s.useRef(null),n=D(x),d=p=>{const v=u.current?.getBoundingClientRect();v&&m({x:(p.clientX-v.left)/v.width*2-1,y:(p.clientY-v.top)/v.height*2-1})};return n.webglEnabled?e.jsxs("div",{ref:u,onMouseMove:d,onMouseLeave:()=>m({x:0,y:0}),className:"relative w-full h-[380px] sm:h-[480px] lg:h-[600px]","aria-label":"Interactive 3D WINX AI Brand Ambassador",children:[e.jsx("div",{className:"pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,168,255,0.22),transparent_60%)]"}),e.jsx(k,{fallback:e.jsx(F,{title:"WINX AI Ambassador"}),children:e.jsx(s.Suspense,{fallback:e.jsx(F,{title:"Initializing WINX..."}),children:e.jsxs(X,{dpr:n.dpr,camera:{position:[0,.25,6.45],fov:38},gl:{antialias:n.antialias,alpha:!0,powerPreference:"high-performance"},children:[e.jsx("fog",{attach:"fog",args:["#020305",7,22]}),e.jsx(L,{intensity:1.05}),e.jsx(K,{particleCount:n.particles}),e.jsx(J,{state:y,pointer:g,scrollProgress:o,speed:j.animationSpeed})]})})})]}):e.jsx(F,{title:"WINX — CertWinX Digital Ambassador",subtitle:"3D robot scene paused in Reduced Motion mode."})}export{ie as default};

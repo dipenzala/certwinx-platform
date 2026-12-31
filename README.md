@@ -1,38 +1,41 @@
-# CertWinX Private Limited — Digital Intelligence Universe
+# CertWinX Studio
 
-Production-ready React/Vite + Three.js + Supabase PostgreSQL + Vercel Serverless platform for **CertWinX Private Limited**, repositioned as an AI-powered IT solutions, custom software, website & mobile app development, automation, creative technology, and digital marketing company.
+## Preview
 
-## Verified Company Identity
-- **Legal Name:** CertWinX Private Limited
-- **Domain:** https://www.certwinx.com
-- **Email:** info@certwinx.com
-- **Phone / WhatsApp:** +91 81289 31029 (`918128931029`)
-- **Office:** 7-A Khodiyar Nagar, Near Shivam Gas Agency, Chandlodia, Ahmedabad – 382481, Gujarat, India
-- **GST:** Registered (verified GSTIN & CIN left blank until owner enters official certificate details in Admin Settings)
+Use Node.js 22.9+ or 24. On Windows, extract the ZIP and run Start-Windows.cmd. Leave its terminal open and visit http://127.0.0.1:8126. On macOS or Linux, run node server.mjs from the extracted folder. A static preview works without npm packages. The browser needs a web server because links start at the domain root.
 
-## Key Features
-- **The Genesis Protocol (`Preloader.jsx`)** — real-time canvas particle introduction referencing the original CertWinX logo, skippable, once-per-session, respects `prefers-reduced-motion`.
-- **Custom 3D WINX AI Brand Ambassador (`HeroWinxScene.jsx` + `WinxRobot.jsx`)** — procedural articulated humanoid bust (white ceramic armor, titanium joints, optical visor, blinking cursor-tracking eyes, chest 4-bar emblem, holographic projection), interactive pose states wired to CTAs and WinX AI drawer, adaptive hardware quality tiers, WebGL ErrorBoundary fallback.
-- **Interactive Fluid Cursor (`FluidCursor.jsx`)** — lightweight 2D canvas curl-swirl dye pool with velocity ribbons and click shockwaves (zero WebGL context contention); disabled on touch and reduced-motion.
-- **5-Room 3D Technology Exhibition (`ScrollStory3D.jsx`)** — interactive WebGL scenes: Laptop Workstation (`LaptopScene`), Exploded Smartphone (`PhoneExplodedScene`), AI Neural Brain (`NeuralBrainScene`), Cinema Camera Lens (`CinemaLensScene`), and CertWinX City Portal.
-- **Interactive CertWinX City (`/experience`, `ExperienceCity.jsx`)** — full-viewport 3D skyline with `InstancedMesh` background towers, 12 clickable service towers with architectural light ribs, fly-to camera controls, guided tour, directory search, and overview reset.
-- **Holographic 3D Package Configurator (`/packages`, `PackageHolo3D.jsx`)** — 5 unique procedural 3D package artifacts with Table Only toggle.
-- **Optional Procedural Web Audio Soundscape (`SoundController.js`)** — disabled by default, toggled in the header, initialized strictly on explicit user gesture.
-- **12-Category IT Service Catalogue & Dedicated Pages** — `/services`, `/services/:slug`, and 11 category landing pages.
-- **Editable INR Pricing, Comparison, Builder & Cost Calculator** — `/packages`, `/packages/:slug`, `/compare-packages`, `/build-your-package`, `/cost-calculator`, `/quotation`, plus server-side `/api/calculate-quote`.
-- **WinX AI Consultant (`FloatingAssistant.jsx` + `/api/winx-ai`)** — server-side LLM proxy with English/Hinglish support, consent-based lead capture, WhatsApp handoff, and transparent guided fallback when AI credentials are absent.
-- **Real PostgreSQL Schema + Supabase Auth + RLS (`supabase/migrations/001_initial_schema.sql`)** — replaces legacy dummy Supabase client & hardcoded passwords.
-- **Client Portal (`/client/login`, `/client/dashboard`)** & **Super Admin Platform (`/admin/login`, `/admin/*`)**.
-- **Branded PDF Generator (`src/lib/pdfGenerator.js`)** — Estimates, Quotations, Proforma Invoices, and GST Tax Invoices (final Tax Invoice blocked unless verified GSTIN is configured).
-- **Razorpay Sandbox-Ready Payment APIs** — `/api/razorpay-order` & `/api/razorpay-verify` with HMAC-SHA256 verification and idempotent webhook logging.
-- **Legacy Advisory Route Retirement** — `/certifications`, `/startup`, `/msme`, `/funding`, `/schemes`, `/eligibility/*`, `/tools`, `/resources` render honest retired-service notices rather than blind homepage redirects. Previous codebase is preserved on Git branch `backup-legacy-advisory-20261230`.
+## Editing and deployment
 
-## Quick Start
-```bash
-npm install
-cp .env.example .env.local   # Add your real Supabase / SMTP / AI / Razorpay keys
-npm run dev
-npm run build
-```
+The ZIP includes the prebuilt dist folder and the code that generates it. From this folder run npm ci, npm run build, node test.mjs and npm start. The build regenerates dist, so edit build.mjs, public/studio.css, public/studio.js and the data modules instead of editing generated files. The gallery concepts use original generated artwork. They do not represent client contracts or live shops. Review the supplied prices and service scope before public use.
 
-See `docs/` for complete setup, database migration, admin bootstrap, deployment, testing, and integration guides.
+Use the whole project root with Vercel. Use the Other preset, npm run build and output directory dist. Keep api/contact.js in the root api directory. The static folder alone serves page content but cannot deliver enquiries. The supplied local server binds to localhost for preview, not public hosting.
+
+## Email
+
+Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM and MAIL_TO in the hosting provider's server-side environment. Use a verified sender. Default recipient is info@certwinx.com. Port 587 uses STARTTLS, port 465 uses implicit TLS. For local SMTP testing after npm ci, copy .env.example to .env and run node --env-file=.env server.mjs. Never place secrets in public or dist. No leads are stored in a database or localStorage. SMTP acceptance does not prove inbox delivery. Missing configuration returns HTTP 503. Rate limiting is local to each running function instance.
+
+## Scope
+
+The latest supplied ZIP contained a compiled React site. The new public website uses generated HTML with local styles, font, JavaScript, Canvas 2D effects and CSS 3D perspective. There is no blocking intro on the homepage. The opening uses a CSS 3D laptop and keyboard with three switchable responsive concept sites, animated particles, an exploded view of the layout and a scroll-controlled mobile transition. The landscape portal now appears in the finale. Scroll to reveal an interactive gallery, wireframe sequence, headphone product concept, live Three.js metal sculpture and closing portal. The product illustration uses a composited image, while the metal sculpture is rendered as 3D geometry. A vector alternative is used when WebGL cannot start. Footer motion control applies to the studio animations. Inherited graphics experiments have their own controls.
+
+The supplied production bundles in public/assets power secondary routes such as the lab, city, utilities, legacy work and software demos. build.mjs replaces the old global loader and layout in the generated bundle only. They are compiled assets, not recovered editable React source. Keep their hashes stable unless updating the adapter. The old admin and client portals are not public routes in this edition. The 15 inherited utilities include guided or local fallback experiences. No external AI service has been added.
+
+## Checks
+
+The local build test scans generated markup for missing local href and src destinations. It also tests invalid email, missing configuration and simulated SMTP acceptance and rejection without sending messages.
+
+Chromium viewport checks covered 320, 390, 768, 1024 and 1440 px widths for the homepage. Representative flows included mobile navigation, responsive design stages, product style switching, sample bag, search, plan comparison, monthly and one-time estimate totals, form prefill and unconfigured mail handling. Representative inherited pages were opened, including the CRM demo and fluid lab. These checks do not verify every interactive control, external social account, physical mobile hardware, Safari, production hosting or real mail delivery.
+
+## Cinematic edition
+
+Edit opening.mjs, live.mjs, sequences.mjs, public/cinema.css and public/cinema.js for the homepage story. The bundled Three.js sculpture in public/metal-bundle.js is ready for deployment. To change its geometry or shader, edit metal.js, run npm install --no-save three@0.169.0 esbuild@0.28.2, then npx esbuild metal.js --bundle --format=esm --minify --outfile=public/metal-bundle.js and npm run build. The scene loads close to the viewport. No remote font or graphics CDN is needed on the homepage.
+
+The motion preview HTML is a standalone homepage for testing local interactions. Its navigation stays within the preview and the other routes require the complete project. The updated homepage was checked in Chromium with desktop and narrow viewports. The smoke-like pointer trail uses pooled, fading light particles. Artwork for the portal and product was generated for the concepts. Rendering speed varies by device. The pause option and OS reduced-motion preference provide an alternative.
+
+## Immersive edition
+
+Select one of the three cover thumbnails. Scroll to separate the screen into design layers and reassemble it as a phone. Play tour runs a guided scroll of approximately 69 seconds, interrupted by touch, wheel, keyboard or Stop tour. Pause effects provides a quieter alternative. The seven service cards respond to horizontal swipes, the arrows, and vertical scrolling.
+
+The live editor uses local DOM updates to preview your chosen text, art, type and layout. The full project pre-fills the enquiry form using the choices as URL parameters. Only enter public creative information in this design brief. The standalone preview shows a local summary instead. The brief is not a submitted enquiry until the full form is sent.
+
+New checks include desktop and mobile Chromium layouts, design selection, guided motion, service navigation and brief handoff from editor to contact. The browser preview is not a production deployment.

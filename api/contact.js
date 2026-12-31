@@ -1,175 +1,148 @@
-// ============================================================================
-// CERTWINX VERCEL SERVERLESS FUNCTION — HONEST EMAIL ENQUIRY HANDLER
-// Route: POST /api/contact
-// - Validates input with Zod
-// - Generates unique reference number CWX-YYYYMMDD-XXXX
-// - Dispatches email strictly via Nodemailer SMTP to info@certwinx.com
-// - NEVER returns false success when SMTP is absent or fails (returns HTTP 503 / 502)
-// - Zero database / zero localStorage persistence
-// ============================================================================
+import nodemailer from "nodemailer";
 
-import nodemailer from 'nodemailer';
-import { z } from 'zod';
-
-const rateLimit = new Map();
-const RATE_WINDOW = 60 * 1000;
-const RATE_MAX = 12;
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  const rec = rateLimit.get(ip) || { count: 0, start: now };
-  if (now - rec.start > RATE_WINDOW) {
-    rec.count = 0;
-    rec.start = now;
-  }
-  rec.count++;
-  rateLimit.set(ip, rec);
-  return rec.count > RATE_MAX;
-}
-
+const requests = new Map();
 const esc = (s) =>
-  String(s || '').replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  String(s || "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]),
   );
 
-const ContactSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Please enter your name.').max(160),
-    phone: z.string().trim().max(32).optional().default(''),
-    email: z.string().trim().email('Invalid email address format.').optional().or(z.literal('')).default(''),
-    company: z.string().trim().max(180).optional().default(''),
-    city: z.string().trim().max(120).optional().default(''),
-    service: z.string().trim().max(240).optional().default('Project Inquiry'),
-    packageSlug: z.string().trim().max(120).nullable().optional(),
-    budgetRange: z.string().trim().max(120).optional().default(''),
-    message: z.string().trim().max(4000).optional().default(''),
-    source: z.string().trim().max(240).optional().default('website'),
-  })
-  .refine((data) => Boolean(data.phone || data.email), {
-    message: 'Please provide either a phone number or an email address.',
-  });
-
-function generateReferenceNo() {
-  const d = new Date();
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `CWX-${y}${m}${day}-${rand}`;
-}
-
 export default async function handler(req, res) {
-  const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
-  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+  res.setHeader("Cache-Control", "no-store");
+  const fail = (code, error) =>
+    res.status(code).json({ success: false, error });
+  if (req.method !== "POST") return fail(405, "Use POST");
 
   const ip =
-    req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.headers["x-real-ip"] ||
     req.socket?.remoteAddress ||
-    'unknown';
+    "unknown";
+  const now = Date.now();
+  for (const [k, r] of requests) if (r.until < now) requests.delete(k);
+  const r = requests.get(ip) || { n: 0, until: now + 60000 };
+  requests.set(ip, r);
+  if (++r.n > 10) return fail(429, "Please retry later");
+  if (!req.headers["content-type"]?.includes("application/json"))
+    return fail(415, "Expected JSON");
 
-  if (isRateLimited(ip)) {
-    return res.status(429).json({
-      success: false,
-      error: 'Too many requests. Please wait a minute before trying again.',
-    });
-  }
-
-  let parsedBody = {};
+  let b;
   try {
-    parsedBody = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    b = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
   } catch {
-    return res.status(400).json({ success: false, error: 'Invalid JSON request payload.' });
+    return fail(400, "Invalid JSON");
   }
+  if (!b || b.website || JSON.stringify(b).length > 8000)
+    return fail(400, "Invalid details");
 
-  const normalized = {
-    ...parsedBody,
-    phone: parsedBody.phone || parsedBody.mobile || parsedBody.contact || '',
-    service: parsedBody.service || parsedBody.subject || 'Project Inquiry',
-    message: parsedBody.message || parsedBody.requirement || '',
-  };
+  const field = (k, len) =>
+    typeof b[k] === "string" ? b[k].trim().slice(0, len) : "";
 
-  const validation = ContactSchema.safeParse(normalized);
-  if (!validation.success) {
-    return res.status(400).json({
-      success: false,
-      error: validation.error.issues[0]?.message || 'Validation failed.',
-    });
-  }
+  const name = field("name", 120);
+  const phone =
+    field("phone", 28) || field("mobile", 28) || field("contact", 28);
+  const email = field("email", 200);
+  const company = field("company", 140) || field("businessName", 140);
+  const city = field("city", 120) || field("state", 120);
+  const service =
+    field("service", 750) || field("subject", 750) || "Project enquiry";
+  const message =
+    field("message", 3000) ||
+    field("requirement", 3000) ||
+    "Enquiry submitted via CertWinX website.";
+  const source = field("source", 240) || "CertWinX Official Website";
 
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    return res.status(503).json({
-      success: false,
-      emailSent: false,
-      configured: false,
-      error:
-        'Email delivery is not configured on this server (missing SMTP_USER / SMTP_PASS). Please email info@certwinx.com or message us on WhatsApp (+91 81289 31029).',
-    });
-  }
+  // Flexible Indian lead validation (same as origin/main): requires phone OR email
+  if (!name) return fail(400, "Please enter your name");
+  if (!phone && !email)
+    return fail(400, "Please provide either a phone number or email address");
+  if (email && !/^[-a-z0-9_.+]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))
+    return fail(400, "Check name, email and project brief");
+  if (/[\r\n]/.test(name + service)) return fail(400, "Invalid characters");
 
-  const lead = validation.data;
-  const referenceNo = generateReferenceNo();
-  const targetRecipient = process.env.MAIL_TO || 'info@certwinx.com';
-  const senderEmail = process.env.MAIL_FROM || process.env.SMTP_USER;
-  const timestamp = new Date().toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'full',
-    timeStyle: 'medium',
+  const {
+    SMTP_USER: user,
+    SMTP_PASS: pass,
+    SMTP_HOST: host = "smtp-relay.brevo.com",
+    SMTP_PORT = "587",
+    MAIL_FROM: from = user,
+    MAIL_TO: to = "info@certwinx.com",
+  } = process.env;
+  if (!user || !pass) return fail(503, "Mail is unavailable");
+
+  const timestamp = new Date().toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "full",
+    timeStyle: "medium",
   });
 
+  const textBody = [
+    "NEW CERTWINX ENQUIRY",
+    "====================",
+    "Name: " + name,
+    "Phone: " + (phone || "Not provided"),
+    "Email: " + (email || "Not provided"),
+    company ? "Company: " + company : "",
+    city ? "City / State: " + city : "",
+    "Service: " + service,
+    "Source: " + source,
+    "Submitted: " + timestamp,
+    "",
+    message,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const htmlBody = `
-    <div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;background:#030712;color:#F8FAFC;border-radius:16px;overflow:hidden;border:1px solid #1E293B;">
-      <div style="padding:24px;background:#071426;border-bottom:2px solid #00E5FF;">
-        <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.18em;color:#64D8FF;text-transform:uppercase;">CertWinX Private Limited</p>
-        <h1 style="margin:0;font-size:20px;color:#F8FAFC;">New Project Enquiry (${esc(referenceNo)})</h1>
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+      <div style="background:linear-gradient(135deg,#0b132b 0%,#060d24 100%);padding:26px 24px;border-bottom:3px solid #1c83f3;">
+        <h1 style="color:#fff;margin:0;font-size:20px;">New CertWinX Enquiry</h1>
+        <p style="color:#94a3b8;margin:4px 0 0;font-size:12px;">${esc(timestamp)}</p>
       </div>
-      <div style="padding:24px;background:#030712;font-size:14px;">
-        <p><strong>Name:</strong> ${esc(lead.name)}</p>
-        <p><strong>Phone:</strong> ${esc(lead.phone || 'Not provided')}</p>
-        <p><strong>Email:</strong> ${esc(lead.email || 'Not provided')}</p>
-        ${lead.company ? `<p><strong>Company:</strong> ${esc(lead.company)}</p>` : ''}
-        ${lead.city ? `<p><strong>City:</strong> ${esc(lead.city)}</p>` : ''}
-        <p><strong>Service:</strong> ${esc(lead.service)}</p>
-        ${lead.budgetRange ? `<p><strong>Budget:</strong> ${esc(lead.budgetRange)}</p>` : ''}
-        <p><strong>Requirements:</strong></p>
-        <p style="white-space:pre-wrap;color:#CBD5E1;background:#071426;padding:12px;border-radius:8px;">${esc(lead.message || 'N/A')}</p>
-        <p style="font-size:11px;color:#64748B;margin-top:16px;">${esc(timestamp)} · Source: ${esc(lead.source)}</p>
+      <div style="padding:22px 24px;background:#f8fafc;font-size:14px;color:#0f172a;">
+        <p><strong>Name:</strong> ${esc(name)}</p>
+        <p><strong>Phone:</strong> ${phone ? `<a href="tel:${esc(phone)}" style="color:#1c83f3;">${esc(phone)}</a>` : "Not provided"}</p>
+        <p><strong>Email:</strong> ${email ? `<a href="mailto:${esc(email)}" style="color:#1c83f3;">${esc(email)}</a>` : "Not provided"}</p>
+        ${company ? `<p><strong>Company:</strong> ${esc(company)}</p>` : ""}
+        ${city ? `<p><strong>City / State:</strong> ${esc(city)}</p>` : ""}
+        <p><strong>Service:</strong> <span style="color:#1c83f3;font-weight:700;">${esc(service)}</span></p>
+        <div style="margin-top:14px;background:#fff;padding:14px;border-radius:10px;border:1px solid #e2e8f0;">
+          <p style="margin:0 0 6px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">Message / Requirements</p>
+          <p style="margin:0;white-space:pre-wrap;line-height:1.55;">${esc(message)}</p>
+        </div>
+        <p style="margin:14px 0 0;font-size:11px;color:#64748b;">Source: ${esc(source)} &middot; Delivered to: ${esc(to)}</p>
       </div>
     </div>
   `;
 
   try {
-    const port = parseInt(process.env.SMTP_PORT || '587', 10);
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp-relay.brevo.com',
+    const port = Number(SMTP_PORT);
+    const smtp = nodemailer.createTransport({
+      host,
       port,
       secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      requireTLS: port !== 465,
+      auth: { user, pass },
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 10000,
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
-
-    await transporter.sendMail({
-      from: `"CertWinX Website" <${senderEmail}>`,
-      to: targetRecipient,
-      replyTo: lead.email ? `"${lead.name}" <${lead.email}>` : senderEmail,
-      subject: `[CertWinX ${referenceNo}] ${lead.name} — ${lead.service}`,
+    const sent = await smtp.sendMail({
+      from: `"CertWinX Enquiry" <${from}>`,
+      to,
+      replyTo: email || from,
+      subject: "CertWinX — " + service.slice(0, 110),
+      text: textBody,
       html: htmlBody,
     });
-
+    if (!sent.accepted?.length || sent.rejected?.length)
+      return fail(502, "Mail was not accepted");
     return res.status(200).json({
       success: true,
-      emailSent: true,
-      referenceNo,
-      message: `Enquiry ${referenceNo} sent to ${targetRecipient}.`,
+      message: "Enquiry received successfully. Our team will contact you shortly.",
     });
-  } catch (err) {
-    return res.status(502).json({
-      success: false,
-      emailSent: false,
-      error: `Email delivery failed: ${err?.message || 'SMTP error'}. Please contact info@certwinx.com or WhatsApp +91 81289 31029.`,
-    });
+  } catch {
+    return fail(502, "Mail unavailable");
   }
 }

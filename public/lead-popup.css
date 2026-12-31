@@ -1,0 +1,305 @@
+/* ============================================================================
+   CERTWINX LEAD POPUP ENQUIRY MODAL — Luxury Midnight-Cobalt & Mobile-First
+   Preserves auto-timer, exit-intent, floating trigger & direct SMTP enquiry.
+   ============================================================================ */
+
+#cwx-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 68px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid rgba(99, 179, 255, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #174bff 0%, #008cff 100%);
+  color: #fff;
+  font: 600 13px/1 inherit;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 36px -8px rgba(0, 140, 255, 0.55);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#cwx-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -6px rgba(0, 168, 255, 0.7);
+}
+#cwx-fab .cwx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ee7ff;
+  box-shadow: 0 0 10px #6ee7ff;
+}
+
+#cwx-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(2, 6, 18, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow-y: auto;
+}
+#cwx-modal-overlay.open {
+  display: flex;
+}
+
+#cwx-modal {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  border-radius: 24px;
+  background: #071122;
+  color: #f8fafc;
+  border: 1px solid rgba(100, 216, 255, 0.26);
+  box-shadow: 0 32px 90px -16px rgba(0, 0, 0, 0.85);
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  #cwx-modal {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+.cwx-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(7, 17, 34, 0.88);
+  color: #f8fafc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cwx-close:hover {
+  background: #174bff;
+  border-color: #64d8ff;
+}
+
+.cwx-aside {
+  padding: 24px 22px;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(0, 140, 255, 0.35), transparent 60%),
+    linear-gradient(160deg, #0b1a33 0%, #050b16 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (min-width: 720px) {
+  .cwx-aside {
+    padding: 32px 26px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+.cwx-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+}
+.cwx-brand img {
+  width: 38px;
+  height: auto;
+}
+.cwx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: #7eeeff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+.cwx-aside h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.18;
+  color: #fff;
+}
+.cwx-aside p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+.cwx-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+.cwx-direct {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+.cwx-direct a {
+  color: #7eeeff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cwx-body {
+  padding: 20px 20px;
+  background: #0a162b;
+}
+@media (min-width: 720px) {
+  .cwx-body {
+    padding: 24px 26px;
+  }
+}
+.cwx-body h4 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #fff;
+}
+.cwx-sub {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.cwx-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+@media (min-width: 520px) {
+  .cwx-grid.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cwx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 11px;
+}
+.cwx-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.03em;
+}
+.cwx-field input,
+.cwx-field select,
+.cwx-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #040b18;
+  color: #f8fafc;
+  font: 400 13px/1.4 inherit;
+  outline: none;
+}
+.cwx-field input:focus,
+.cwx-field select:focus,
+.cwx-field textarea:focus {
+  border-color: #00e5ff;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.18);
+}
+
+.cwx-submit {
+  width: 100%;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #174bff 0%, #008cff 100%);
+  color: #fff;
+  font: 700 13px/1 inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.cwx-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.cwx-status {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #93c5fd;
+  min-height: 16px;
+}
+.cwx-status.err {
+  color: #fbbf24;
+}
+.cwx-status.ok {
+  color: #34d399;
+}
+
+.cwx-alt {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cwx-wa {
+  flex: 1;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+  font: 600 12px/1 inherit;
+  text-decoration: none;
+}
+
+.cwx-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+@media (max-width: 520px) {
+  #cwx-fab {
+    right: 12px;
+    bottom: 68px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
