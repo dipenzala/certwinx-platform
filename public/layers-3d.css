@@ -1,0 +1,898 @@
+/* ============================================================================
+   CERTWINX — 03 / FROM SKETCH TO LAUNCH ("Built in layers.")
+   3D Isometric Exploded-Layer Architecture Studio
+   ============================================================================ */
+
+.l3d-story {
+  height: 265svh;
+  position: relative;
+  background: radial-gradient(ellipse at 72% 48%, #0f2558 0%, #050a18 62%, #02050e 100%);
+  isolation: isolate;
+}
+
+.l3d-pin {
+  position: sticky;
+  top: var(--head, 76px);
+  height: calc(100svh - var(--head, 76px));
+  min-height: 540px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 68px);
+  padding: 24px 0;
+  overflow: hidden;
+  perspective: 1800px;
+}
+
+/* Atmosphere backdrop */
+.l3d-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.l3d-pin .l3d-bg {
+  position: absolute;
+  inset: -4% -12%;
+  overflow: hidden;
+}
+
+.l3d-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -22%;
+  height: 62%;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+  background-size: 54px 54px;
+  transform: perspective(680px) rotateX(72deg);
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.7), transparent 72%);
+  opacity: 0.48;
+  animation: l3dFloorDrift 14s linear infinite;
+}
+@keyframes l3dFloorDrift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 162px;
+  }
+}
+
+.l3d-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.48;
+}
+.l3d-orb-a {
+  width: 48vw;
+  height: 48vw;
+  max-width: 620px;
+  max-height: 620px;
+  right: -6%;
+  top: 8%;
+  background: radial-gradient(circle, rgba(0, 174, 255, 0.45), transparent 68%);
+}
+.l3d-orb-b {
+  width: 34vw;
+  height: 34vw;
+  max-width: 460px;
+  max-height: 460px;
+  left: 6%;
+  bottom: 4%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.34), transparent 68%);
+}
+
+/* Left Interactive Column */
+.l3d-left {
+  position: relative;
+  z-index: 6;
+}
+
+.l3d-eyebrow {
+  color: #7eeeff;
+}
+
+.l3d-left h2 {
+  margin: 14px 0 12px;
+  font-size: clamp(44px, 5.5vw, 86px);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+}
+.l3d-left h2 em {
+  background: linear-gradient(110deg, #e0f7ff 0%, #38bdf8 48%, #a78bfa 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.08em;
+}
+
+.l3d-lead {
+  margin: 0 0 22px;
+  max-width: 30em;
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.55;
+  color: rgba(218, 232, 252, 0.8);
+}
+
+.l3d-steps {
+  display: grid;
+  gap: 10px;
+  max-width: 450px;
+}
+
+.l3d-pin .l3d-steps button {
+  position: relative;
+  width: 100%;
+  padding: 14px 16px 13px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 18, 40, 0.56);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  color: rgba(214, 228, 250, 0.68);
+  overflow: hidden;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.l3d-pin .l3d-steps button:hover {
+  border-color: rgba(125, 211, 252, 0.38);
+  color: #f0f7ff;
+  transform: translateX(4px);
+}
+.l3d-pin .l3d-steps button.on {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: linear-gradient(135deg, rgba(16, 42, 92, 0.82), rgba(7, 20, 48, 0.88));
+  color: #fff;
+  box-shadow: 0 18px 40px -16px rgba(0, 140, 255, 0.55);
+  transform: translateX(6px);
+}
+
+.l3d-step-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.l3d-step-num {
+  font: 700 11px/1 "Courier New", monospace;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7eeeff;
+  letter-spacing: 0.08em;
+}
+.l3d-steps button.on .l3d-step-num {
+  background: #38bdf8;
+  color: #041022;
+}
+.l3d-step-top strong {
+  font: 700 15px/1.2 Manrope, Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+.l3d-step-top small {
+  margin-left: auto;
+  font: 700 9px/1 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  color: rgba(147, 216, 255, 0.72);
+}
+
+.l3d-step-desc {
+  display: block;
+  margin-top: 7px;
+  font: 500 12.5px/1.45 Manrope, Arial, sans-serif;
+  color: rgba(203, 219, 242, 0.76);
+}
+
+.l3d-step-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.l3d-step-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, #00e5ff, #6366f1);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+}
+
+/* Right 3D Isometric Exploding Stage */
+.l3d-stage {
+  position: relative;
+  width: 96%;
+  max-width: 740px;
+  aspect-ratio: 1.32;
+  margin-left: auto;
+  margin-right: 14px;
+  perspective: 1700px;
+  container-type: inline-size;
+}
+
+.l3d-telemetry {
+  position: absolute;
+  top: -16px;
+  right: 8px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(6, 18, 42, 0.82);
+  border: 1px solid rgba(100, 216, 255, 0.42);
+  backdrop-filter: blur(12px);
+  font: 700 10px/1 "Courier New", monospace;
+  letter-spacing: 0.12em;
+  color: #bfefff;
+  box-shadow: 0 12px 28px -8px rgba(0, 140, 255, 0.48);
+}
+.l3d-telemetry i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: l3dBlink 1.8s ease-in-out infinite;
+}
+@keyframes l3dBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.l3d-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.l3d-plane {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+/* Corner holographic guide beams connecting exploded layers */
+.l3d-tether i {
+  position: absolute;
+  width: 1px;
+  height: 18cqw;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.65), transparent);
+  transform-origin: top;
+  transform: rotateX(90deg);
+  opacity: var(--tether, 0.55);
+}
+.l3d-tether i:nth-child(1) { left: 9%; top: 18%; }
+.l3d-tether i:nth-child(2) { right: 12%; top: 18%; }
+.l3d-tether i:nth-child(3) { left: 9%; bottom: 20%; }
+.l3d-tether i:nth-child(4) { right: 12%; bottom: 20%; }
+
+/* --------------------------------------------------------------------------
+   LAYER 01 — Dark Holographic Cyan Blueprint CAD Plane
+   -------------------------------------------------------------------------- */
+.l3d-wire-plane {
+  width: 82%;
+  aspect-ratio: 1.48;
+  left: 5%;
+  top: 10%;
+  border-radius: 2.2cqw;
+  border: 1.5px solid rgba(56, 189, 248, 0.68);
+  background:
+    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0 1px, transparent 1px 4.5cqw),
+    repeating-linear-gradient(rgba(56, 189, 248, 0.1) 0 1px, transparent 1px 4.5cqw),
+    linear-gradient(145deg, rgba(4, 22, 52, 0.92), rgba(7, 16, 38, 0.94));
+  box-shadow:
+    0 24px 70px -18px rgba(0, 140, 255, 0.5),
+    inset 0 0 40px rgba(0, 180, 255, 0.12);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.l3d-wire-chrome {
+  height: 9%;
+  padding: 0 2.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(2, 12, 30, 0.72);
+  color: #8ee6ff;
+}
+.l3d-wire-chrome span,
+.l3d-chrome span {
+  display: inline-flex;
+  gap: 0.6cqw;
+}
+.l3d-wire-chrome span i {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  border: 1px solid #38bdf8;
+}
+.l3d-wire-chrome small,
+.l3d-chrome small {
+  font: 600 1.25cqw/1 "Courier New", monospace;
+  letter-spacing: 0.08em;
+}
+.l3d-wire-chrome b,
+.l3d-chrome b {
+  font: 800 1.05cqw/1 "Courier New", monospace;
+  padding: 0.45cqw 0.85cqw;
+  border-radius: 0.6cqw;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #9cecff;
+}
+
+.l3d-wire-body {
+  position: relative;
+  height: 91%;
+  padding: 3.2cqw 3.8cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 2.8cqw;
+}
+
+.l3d-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  background: linear-gradient(180deg, transparent, rgba(0, 229, 255, 0.18), transparent);
+  border-bottom: 1.5px solid rgba(0, 229, 255, 0.85);
+  box-shadow: 0 4px 20px rgba(0, 229, 255, 0.45);
+  animation: l3dScan 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes l3dScan {
+  0% { top: -22%; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { top: 96%; opacity: 0; }
+}
+
+.l3d-w-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+}
+.l3d-w-nav i {
+  width: 9cqw;
+  height: 1.6cqw;
+  border-radius: 0.5cqw;
+  background: rgba(125, 211, 252, 0.55);
+}
+.l3d-w-nav span {
+  width: 5cqw;
+  height: 0.9cqw;
+  border-radius: 1cqw;
+  background: rgba(125, 211, 252, 0.25);
+}
+.l3d-w-nav b {
+  margin-left: auto;
+  width: 8cqw;
+  height: 2.2cqw;
+  border-radius: 2cqw;
+  border: 1px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.l3d-w-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2.6cqw;
+  flex: 1;
+  align-items: center;
+}
+.l3d-w-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3cqw;
+}
+.l3d-w-kicker {
+  width: 46%;
+  height: 1cqw;
+  border-radius: 1cqw;
+  background: rgba(56, 189, 248, 0.5);
+}
+.l3d-w-h1 {
+  width: 92%;
+  height: 3.1cqw;
+  border-radius: 0.6cqw;
+  background: linear-gradient(90deg, rgba(186, 230, 253, 0.65), rgba(56, 189, 248, 0.25));
+  border: 1px solid rgba(125, 211, 252, 0.45);
+}
+.l3d-w-h1.short {
+  width: 64%;
+}
+.l3d-w-p {
+  width: 88%;
+  height: 0.9cqw;
+  border-radius: 1cqw;
+  background: rgba(148, 197, 255, 0.26);
+}
+.l3d-w-p.mid {
+  width: 68%;
+}
+.l3d-w-btns {
+  display: flex;
+  gap: 1.2cqw;
+  margin-top: 0.6cqw;
+}
+.l3d-w-btns b {
+  width: 11cqw;
+  height: 3cqw;
+  border-radius: 3cqw;
+  background: rgba(56, 189, 248, 0.35);
+  border: 1px solid #7eeeff;
+}
+.l3d-w-btns span {
+  width: 8cqw;
+  height: 3cqw;
+  border-radius: 3cqw;
+  border: 1px dashed rgba(125, 211, 252, 0.45);
+}
+
+.l3d-w-media {
+  height: 100%;
+  min-height: 18cqw;
+  border-radius: 1.4cqw;
+  border: 1px dashed rgba(56, 189, 248, 0.62);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), rgba(56, 189, 248, 0.28) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), rgba(56, 189, 248, 0.28) 50%, transparent calc(50% + 0.5px)),
+    rgba(12, 42, 88, 0.32);
+  display: grid;
+  place-items: center;
+  font: 700 1.25cqw/1 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  color: #7eeeff;
+}
+
+.l3d-w-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqw;
+}
+.l3d-w-cards i {
+  height: 6.2cqw;
+  border-radius: 1cqw;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(16, 48, 96, 0.36);
+}
+
+.l3d-w-ruler {
+  display: flex;
+  justify-content: space-between;
+  font: 700 1.05cqw/1 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  color: rgba(125, 211, 252, 0.72);
+}
+
+/* --------------------------------------------------------------------------
+   LAYER 02 — Branded Casa Sol Desktop Browser
+   -------------------------------------------------------------------------- */
+.l3d-brand-plane {
+  width: 82%;
+  aspect-ratio: 1.48;
+  left: 5%;
+  top: 10%;
+  border-radius: 2.3cqw;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 224, 166, 0.55);
+  background: #0d0b08;
+  box-shadow:
+    0 34px 86px -20px rgba(0, 0, 0, 0.88),
+    0 0 56px -14px rgba(242, 196, 114, 0.38);
+}
+
+.l3d-edge-beam {
+  position: absolute;
+  inset: -1px;
+  border-radius: 2.3cqw;
+  border: 1.5px solid transparent;
+  background: linear-gradient(125deg, rgba(255, 230, 178, 0.65), transparent 36%, rgba(56, 189, 248, 0.55) 74%, transparent) border-box;
+  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.l3d-chrome {
+  height: 9%;
+  padding: 0 2.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 14, 24, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6eefc;
+}
+.l3d-chrome span i {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+.l3d-chrome span i:nth-child(2) { background: #ffd166; }
+.l3d-chrome span i:nth-child(3) { background: #4ade80; }
+.l3d-chrome b {
+  background: rgba(242, 196, 114, 0.22);
+  border-color: rgba(242, 196, 114, 0.55);
+  color: #ffe3aa;
+}
+
+.l3d-screen {
+  position: relative;
+  height: 91%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.l3d-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.l3d-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, rgba(12, 9, 6, 0.68) 0%, rgba(12, 9, 6, 0.18) 58%, rgba(12, 9, 6, 0.35) 100%);
+}
+.l3d-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.2), transparent 36%);
+}
+
+.l3d-mini-nav {
+  position: absolute;
+  top: 7%;
+  left: 5.5%;
+  right: 5.5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.45cqw;
+  color: #fff;
+}
+.l3d-mini-nav b {
+  font: italic 700 2.4cqw Georgia, serif;
+}
+
+.l3d-hero-text {
+  position: absolute;
+  left: 5.5%;
+  bottom: 11%;
+  color: #fff;
+}
+.l3d-hero-text small {
+  display: block;
+  font: 700 1.2cqw/1 "Courier New", monospace;
+  letter-spacing: 0.14em;
+  color: #ffdca0;
+  margin-bottom: 1cqw;
+}
+.l3d-hero-text strong {
+  display: block;
+  font: italic 400 7.2cqw/0.94 Georgia, serif;
+  letter-spacing: -0.04em;
+  margin-bottom: 2cqw;
+}
+.l3d-btn-mock {
+  display: inline-block;
+  padding: 1.2cqw 2.4cqw;
+  border-radius: 999px;
+  background: #fff;
+  color: #0e0b08;
+  font: 800 1.4cqw/1 Manrope, Arial, sans-serif;
+}
+
+.l3d-token-chip {
+  position: absolute;
+  left: 5.5%;
+  top: 20%;
+  right: auto;
+  bottom: auto;
+  padding: 1.25cqw 1.6cqw;
+  border-radius: 1.4cqw;
+  background: rgba(8, 14, 28, 0.8);
+  border: 1px solid rgba(255, 224, 166, 0.48);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+}
+.l3d-swatches {
+  display: flex;
+  gap: 0.7cqw;
+}
+.l3d-swatches i {
+  width: 2.3cqw;
+  height: 2.3cqw;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.l3d-token-chip span {
+  font: 600 1.1cqw/1 "Courier New", monospace;
+  color: #f3e4c5;
+  letter-spacing: 0.06em;
+}
+.l3d-token-chip b {
+  color: #38bdf8;
+}
+
+/* --------------------------------------------------------------------------
+   LAYER 03 — Floating 3D Titanium Smartphone
+   -------------------------------------------------------------------------- */
+.l3d-phone-plane {
+  width: 23.5%;
+  aspect-ratio: 0.49;
+  right: 5%;
+  bottom: 13%;
+}
+.l3d-phone-plane::before {
+  content: "";
+  position: absolute;
+  inset: -14% -24%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+  transform: rotateX(72deg) rotateZ(0deg);
+  animation: l3dPhoneHalo 10s linear infinite;
+  pointer-events: none;
+}
+@keyframes l3dPhoneHalo {
+  from { transform: rotateX(72deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+.l3d-phone-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0.85cqw;
+  border-radius: 3.6cqw;
+  background: linear-gradient(145deg, #d7e6ff, #273248 40%, #8fa3c4 75%, #192234);
+  border: 1px solid rgba(220, 240, 255, 0.8);
+  box-shadow:
+    0 34px 72px -12px rgba(0, 0, 0, 0.9),
+    0 0 42px -4px rgba(56, 189, 248, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.l3d-phone-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, 0.24) 48%, transparent 74%);
+  transform: translateX(-110%);
+  animation: l3dPhoneGlint 4.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+@keyframes l3dPhoneGlint {
+  0%, 40% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.l3d-notch {
+  position: absolute;
+  top: 1.9cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 1.9cqw;
+  border-radius: 2cqw;
+  background: #05080f;
+  z-index: 4;
+}
+.l3d-phone-shell img {
+  position: absolute;
+  inset: 0.85cqw;
+  width: calc(100% - 1.7cqw);
+  height: calc(100% - 1.7cqw);
+  object-fit: cover;
+  border-radius: 2.9cqw;
+  z-index: 0;
+}
+.l3d-phone-top,
+.l3d-phone-head,
+.l3d-phone-card {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+}
+.l3d-phone-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.6cqw 2cqw 0;
+  font: 700 1.25cqw/1 Arial, sans-serif;
+}
+.l3d-phone-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 2cqw 2cqw 0;
+  font: italic 700 1.85cqw Georgia, serif;
+}
+.l3d-phone-card {
+  margin-top: auto;
+  margin-bottom: 1.4cqw;
+  margin-inline: 1.2cqw;
+  padding: 1.8cqw;
+  border-radius: 1.8cqw;
+  background: rgba(8, 12, 22, 0.78);
+  border: 1px solid rgba(255, 224, 166, 0.36);
+  backdrop-filter: blur(12px);
+}
+.l3d-phone-card small {
+  display: block;
+  font: 700 1cqw/1 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  color: #ffe3aa;
+  margin-bottom: 0.8cqw;
+}
+.l3d-phone-card strong {
+  display: block;
+  font: italic 400 2.7cqw/1.05 Georgia, serif;
+  margin-bottom: 0.9cqw;
+}
+.l3d-phone-card span {
+  display: inline-block;
+  padding: 0.75cqw 1.4cqw;
+  border-radius: 999px;
+  background: #fff;
+  color: #080d18;
+  font: 800 1.1cqw/1 Manrope, Arial, sans-serif;
+}
+
+/* Stage bottom legend */
+.l3d-layer-legend {
+  position: absolute;
+  bottom: -14px;
+  left: 5%;
+  display: flex;
+  gap: 14px;
+  font: 600 10.5px/1 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(186, 220, 255, 0.7);
+}
+.l3d-layer-legend b {
+  color: #38bdf8;
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1000px) {
+  .l3d-story {
+    height: 220svh;
+  }
+  .l3d-pin {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px 0;
+    align-content: center;
+  }
+  .l3d-left h2 {
+    font-size: clamp(34px, 8.5vw, 52px);
+    margin: 8px 0 6px;
+  }
+  .l3d-left h2 br {
+    display: none;
+  }
+  .l3d-left h2 em {
+    margin-left: 8px;
+  }
+  .l3d-lead {
+    display: none;
+  }
+  .l3d-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    max-width: none;
+  }
+  .l3d-pin .l3d-steps button {
+    padding: 9px 10px;
+    border-radius: 12px;
+  }
+  .l3d-pin .l3d-steps button:hover,
+  .l3d-pin .l3d-steps button.on {
+    transform: translateY(-2px);
+  }
+  .l3d-step-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .l3d-step-top strong {
+    font-size: 11px;
+  }
+  .l3d-step-top small,
+  .l3d-step-desc {
+    display: none;
+  }
+  .l3d-stage {
+    max-width: 440px;
+    margin: 0 auto;
+    aspect-ratio: 1.3;
+  }
+  .l3d-telemetry {
+    top: -12px;
+    font-size: 8.5px;
+    padding: 5px 10px;
+  }
+  .l3d-layer-legend {
+    display: none;
+  }
+  .l3d-token-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .l3d-pin {
+    top: 70px;
+    height: calc(100svh - 70px);
+    min-height: 0;
+    padding: 16px 0 28px;
+  }
+  .l3d-stage {
+    max-width: 340px;
+  }
+  .l3d-step-top strong {
+    font-size: 10px;
+  }
+}
+
+/* Reduced Motion / Pause Effects */
+.paused .l3d-story {
+  height: auto !important;
+}
+.paused .l3d-pin {
+  position: relative;
+  top: 0;
+  height: auto;
+  padding: 64px 0;
+}
+.paused .l3d-floor,
+.paused .l3d-scanline,
+.paused .l3d-telemetry i,
+.paused .l3d-phone-plane::before,
+.paused .l3d-phone-shell::after {
+  animation: none !important;
+}
+.paused .l3d-wire-plane {
+  opacity: 0.38 !important;
+  transform: translate3d(-18px, -16px, -40px) rotateY(-14deg) !important;
+}
+.paused .l3d-brand-plane {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 20px) rotateY(-12deg) !important;
+}
+.paused .l3d-phone-plane {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 60px) rotateY(-10deg) !important;
+}

@@ -7,7 +7,12 @@ export function makeLab(cats) {
         `<a class="exhibit" href="${cats[n].aliasRoute}"><img loading="lazy" alt="" src="/media/${scenes[i]}.webp"><b>0${i + 1} / 07</b><strong>${cats[n].shortName}</strong><span>Explore service →</span></a>`,
     )
     .join("");
-  return `<section class="reel" id="orbit"><div class="hold"><div class="orbitTitle"><div class="tag">06 / Studio capabilities</div><h2>Find your <em>focus.</em></h2></div><div class="arc">${items}</div><div class="rotateNav"><button aria-label="Previous service">←</button><span>Swipe or scroll</span><button aria-label="Next service">→</button></div></div></section>
+  return `<section class="reel hv-orbit" id="orbit"><div class="hold">
+<div class="hv-orbit-bg" aria-hidden="true"><div class="hv-orbit-glow"></div><div class="hv-orbit-floor"></div><div class="hv-orbit-ring"></div></div>
+<div class="orbitTitle hv-orbit-title"><div class="tag">06 / Studio capabilities</div><h2>Find your <em>focus.</em></h2></div>
+<div class="arc">${items}</div>
+<div class="rotateNav hv-orbit-nav"><button aria-label="Previous service">←</button><span>Swipe or scroll</span><button aria-label="Next service">→</button></div>
+</div></section>
 <section id="designer" class="block paper"><div class="wrap"><div class="label">07　/　Live design studio</div><h2>Make it your own.</h2>
 <div class="editor"><div class="panelEdit">
 <label>Brand name<input id="brandText" value="VECTOR" maxlength="20" autocomplete="off"></label>

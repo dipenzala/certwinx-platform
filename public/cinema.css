@@ -6,14 +6,15 @@
   height: var(--head);
 }
 .cinema .bar {
-  background: #03091ae8;
+  background: linear-gradient(180deg, rgba(2, 7, 22, 0.9) 0%, rgba(3, 9, 26, 0.74) 100%);
 }
 .cinema .bar .top {
-  background: #def6ff;
-  color: #091426;
+  background: linear-gradient(135deg, #f8fcff 0%, #c8eeff 100%);
+  color: #050d1e;
 }
 .cinema .bar .top:hover {
-  background: white;
+  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+  color: #fff;
 }
 .track {
   position: fixed;
@@ -21,13 +22,14 @@
   left: 0;
   right: 0;
   z-index: 60;
-  height: 2px;
+  height: 3px;
 }
 .track i {
   display: block;
   height: 100%;
   transform-origin: left;
-  background: linear-gradient(90deg, #14caff, #bb97ff);
+  background: linear-gradient(90deg, #00e5ff, #3b82f6, #a855f7);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.78);
   transform: scaleX(0);
 }
 .reel {

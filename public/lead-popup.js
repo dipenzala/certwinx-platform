@@ -31,7 +31,13 @@
   fab.id = "cwx-fab";
   fab.type = "button";
   fab.setAttribute("aria-label", "Open quick enquiry form");
-  fab.innerHTML = '<span class="cwx-dot" aria-hidden="true"></span><span>Quick Enquiry</span>';
+  fab.innerHTML =
+    '<span class="cwx-fab-ring" aria-hidden="true"></span>' +
+    '<span class="cwx-fab-inner">' +
+    '<svg class="cwx-fab-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+    '<span>Quick Enquiry</span>' +
+    '<span class="cwx-fab-arrow" aria-hidden="true">↗</span>' +
+    '</span>';
 
   const overlay = document.createElement("div");
   overlay.id = "cwx-modal-overlay";
@@ -40,20 +46,24 @@
   overlay.setAttribute("aria-labelledby", "cwx-modal-title");
   overlay.innerHTML = `
     <div id="cwx-modal">
+      <div class="cwx-modal-rim" aria-hidden="true"></div>
       <button type="button" class="cwx-close" aria-label="Close enquiry popup">&times;</button>
       <aside class="cwx-aside">
-        <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="cwx-aside-top">
           <div class="cwx-brand">
-            <img src="/certwinx-logo-256.webp" alt="CertWinX" width="38" height="35">
-            <span>CertWinX</span>
+            <img src="/certwinx-logo-256.webp" alt="CertWinX" width="42" height="38">
+            <div class="cwx-brand-text" aria-hidden="true">
+              <b>CertWin<em>X</em></b>
+              <small>Digital Studio</small>
+            </div>
           </div>
-          <span class="cwx-badge">Direct Studio Desk</span>
-          <h3 id="cwx-modal-title">Let&rsquo;s build something remarkable.</h3>
+          <span class="cwx-badge"><i aria-hidden="true"></i>Direct Studio Desk</span>
+          <h3 id="cwx-modal-title">Let&rsquo;s build something <em>remarkable.</em></h3>
           <p>Share your project goal and our team will reach out directly via email or WhatsApp.</p>
           <ul class="cwx-points">
-            <li>&#10003; Websites, 3D Experiences &amp; E-commerce</li>
-            <li>&#10003; Android, iOS &amp; Custom Software</li>
-            <li>&#10003; AI Automation &amp; Digital Growth</li>
+            <li><span class="cwx-pt-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>Websites, 3D Experiences &amp; E-commerce</span></li>
+            <li><span class="cwx-pt-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span>Android, iOS &amp; Custom Software</span></li>
+            <li><span class="cwx-pt-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span>AI Automation &amp; Digital Growth</span></li>
           </ul>
         </div>
         <div class="cwx-direct">
@@ -94,7 +104,7 @@
             <label for="cwx-msg">Project Details (Optional)</label>
             <textarea id="cwx-msg" name="message" rows="2" placeholder="Timeline, goals, or questions..."></textarea>
           </div>
-          <button type="submit" class="cwx-submit">Send Enquiry</button>
+          <button type="submit" class="cwx-submit">Send Enquiry <span>↗</span></button>
           <div class="cwx-status" role="status" aria-live="polite"></div>
           <div class="cwx-alt">
             <a class="cwx-wa" href="https://wa.me/918128931029?text=Hello%20CertWinX%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer">Chat on WhatsApp &rarr;</a>

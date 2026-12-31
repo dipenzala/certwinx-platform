@@ -85,7 +85,7 @@ const clamp = (x) => Math.max(0, Math.min(1, x)),
   story = $(".story"),
   steps = all("#steps button");
 function step() {
-  if (!story || paused) return;
+  if (!story || paused || story.classList.contains("l3d-story")) return;
   const r = story.getBoundingClientRect(),
     stage = story.querySelector(".stage"),
     h = $(".bar").offsetHeight;
@@ -98,19 +98,21 @@ function step() {
   stage.style.setProperty("--turn", -24 + 26 * t + "deg");
   steps.forEach((b, i) => b.classList.toggle("on", i === Math.round(t * 2)));
 }
-steps.forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      let h = $(".bar").offsetHeight;
-      window.scrollTo(
-        0,
-        story.getBoundingClientRect().top +
-          scrollY -
-          h +
-          i * 0.5 * (story.offsetHeight - innerHeight + h),
-      );
-    }),
-);
+if (!story?.classList.contains("l3d-story")) {
+  steps.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        let h = $(".bar").offsetHeight;
+        window.scrollTo(
+          0,
+          story.getBoundingClientRect().top +
+            scrollY -
+            h +
+            i * 0.5 * (story.offsetHeight - innerHeight + h),
+        );
+      }),
+  );
+}
 addEventListener("scroll", step, { passive: true });
 addEventListener("resize", step);
 step();

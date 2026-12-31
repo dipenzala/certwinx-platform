@@ -1,0 +1,1159 @@
+/* ============================================================================
+   CERTWINX — 02 / SELECTED CONCEPTS
+   3D Spatial Showcase · Gyro Rings · Theme-Reactive Monolith · Kinetic Type
+   ============================================================================ */
+
+#work.cx-work {
+  height: 430svh;
+  position: relative;
+  scroll-margin-top: 0;
+  --cx-acc: #38bdf8;
+  --cx-acc2: #bae6fd;
+  --cx-glow: rgba(56, 189, 248, 0.42);
+  --cx-bg: #030a1d;
+  --cx-glass: rgba(8, 22, 48, 0.62);
+  --cx-border: rgba(140, 215, 255, 0.34);
+  transition: --cx-acc 0.5s;
+}
+
+#work.cx-work[data-active-theme="alpine"] {
+  --cx-acc: #38bdf8;
+  --cx-acc2: #e0f2fe;
+  --cx-glow: rgba(56, 189, 248, 0.48);
+  --cx-bg: #030c22;
+  --cx-glass: rgba(6, 22, 52, 0.64);
+  --cx-border: rgba(140, 220, 255, 0.38);
+}
+
+#work.cx-work[data-active-theme="formrun"] {
+  --cx-acc: #ff5a1f;
+  --cx-acc2: #ffd180;
+  --cx-glow: rgba(255, 90, 31, 0.52);
+  --cx-bg: #160502;
+  --cx-glass: rgba(44, 14, 6, 0.66);
+  --cx-border: rgba(255, 154, 98, 0.42);
+}
+
+#work.cx-work[data-active-theme="casasol"] {
+  --cx-acc: #f2c472;
+  --cx-acc2: #4be2ec;
+  --cx-glow: rgba(242, 196, 114, 0.46);
+  --cx-bg: #0d0b07;
+  --cx-glass: rgba(24, 20, 13, 0.68);
+  --cx-border: rgba(242, 196, 114, 0.4);
+}
+
+#work .cx-hold {
+  background: radial-gradient(ellipse at 70% 45%, #0c2658 0%, var(--cx-bg) 72%);
+  perspective: 1800px;
+  perspective-origin: 50% 48%;
+  transition: background 0.6s ease;
+}
+
+/* WebGL shader backdrop & atmosphere layers */
+.cx-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.cx-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 72% 48%, transparent 18%, rgba(2, 6, 16, 0.52) 78%),
+    linear-gradient(180deg, rgba(2, 6, 16, 0.58) 0%, transparent 18%, transparent 80%, rgba(2, 6, 16, 0.72) 100%);
+}
+
+.cx-aurora {
+  position: absolute;
+  inset: -12%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 74% 46%, var(--cx-glow), transparent 36%),
+    radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 44%);
+  filter: blur(48px);
+  opacity: 0.72;
+  transition: background 0.7s ease;
+  will-change: transform;
+}
+
+.cx-grid-floor {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -24%;
+  height: 58%;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(700px) rotateX(74deg);
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.65), transparent 72%);
+  opacity: 0.3;
+  animation: cxGridScroll 14s linear infinite;
+}
+
+@keyframes cxGridScroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 224px;
+  }
+}
+
+/* Header & Concept Jump Tabs */
+#work .cx-head {
+  position: absolute;
+  top: 4.5%;
+  left: 5.5%;
+  right: 5.5%;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  pointer-events: none;
+}
+#work .cx-head .cx-jump,
+#work .cx-head .cx-arrows {
+  pointer-events: auto;
+}
+
+.cx-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e2f2ff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.cx-tag-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cx-acc);
+  box-shadow: 0 0 14px var(--cx-acc), 0 0 24px var(--cx-glow);
+  animation: cxPulse 2s ease-in-out infinite;
+}
+
+@keyframes cxPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.55;
+  }
+}
+
+.cx-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(6, 14, 30, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+#work .cx-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.66);
+  font: 600 11px/1 "Courier New", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#work .cx-jump-btn b {
+  font-family: Manrope, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+#work .cx-jump-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#work .cx-jump-btn.is-on {
+  color: #06101e;
+  background: linear-gradient(135deg, #fff 0%, var(--cx-acc2) 100%);
+  box-shadow: 0 0 22px var(--cx-glow);
+}
+
+.cx-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#work .cx-nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--cx-border);
+  background: rgba(6, 14, 30, 0.56);
+  color: #fff;
+  font: 500 20px/1 Arial, sans-serif;
+  margin: 0;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#work .cx-nav-btn:hover {
+  background: var(--cx-acc);
+  border-color: #fff;
+  color: #06101e;
+  transform: scale(1.08);
+  box-shadow: 0 0 28px var(--cx-glow);
+}
+
+/* 3D Stage Container */
+.cx-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  transform-style: preserve-3d;
+  perspective: 1800px;
+}
+
+#work .cx-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  clip-path: none;
+  background: transparent;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  overflow: visible;
+}
+
+#work .cx-slide::after {
+  display: none;
+}
+
+/* Theme variables per individual slide so transitions blend authentically */
+.cx-theme-alpine {
+  --s-acc: #38bdf8;
+  --s-acc2: #e0f2fe;
+  --s-glow: rgba(56, 189, 248, 0.55);
+  --s-border: rgba(125, 211, 252, 0.55);
+  --s-chip: rgba(8, 30, 68, 0.72);
+}
+
+.cx-theme-formrun {
+  --s-acc: #ff5a1f;
+  --s-acc2: #ffd180;
+  --s-glow: rgba(255, 90, 31, 0.62);
+  --s-border: rgba(255, 168, 108, 0.6);
+  --s-chip: rgba(52, 16, 6, 0.76);
+}
+
+.cx-theme-casasol {
+  --s-acc: #f2c472;
+  --s-acc2: #4be2ec;
+  --s-glow: rgba(242, 196, 114, 0.54);
+  --s-border: rgba(242, 196, 114, 0.56);
+  --s-chip: rgba(28, 23, 14, 0.76);
+}
+
+/* Oversized Ambient 3D Ghost Wordmark */
+.cx-ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font: 800 clamp(140px, 24vw, 390px)/0.85 Manrope, Arial, sans-serif;
+  letter-spacing: -0.07em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.11);
+  text-shadow: 0 0 80px var(--s-glow);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+/* 2-Column Spatial Layout */
+.cx-layout {
+  position: relative;
+  z-index: 2;
+  width: 89%;
+  max-width: 1520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(24px, 4.5vw, 72px);
+  transform-style: preserve-3d;
+  padding-top: 28px;
+}
+
+/* Left Copy — 3D Kinetic Typography */
+#work .cx-copy {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  transform: translateZ(64px);
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+
+.cx-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font: 600 clamp(10px, 0.8vw, 12px)/1.3 "Courier New", monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--s-acc2);
+}
+
+.cx-sep {
+  width: 24px;
+  height: 1px;
+  background: var(--s-acc);
+  box-shadow: 0 0 10px var(--s-glow);
+}
+
+.cx-chip-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--s-border);
+  background: var(--s-chip);
+  color: #fff;
+  font-size: 9.5px;
+  letter-spacing: 0.11em;
+}
+
+#work .cx-copy h2 {
+  margin: 14px 0 16px;
+  font-size: clamp(54px, 6.8vw, 118px);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  perspective: 900px;
+}
+
+.cx-title-3d {
+  display: inline-flex;
+  flex-wrap: wrap;
+  transform-style: preserve-3d;
+}
+
+.cx-ch {
+  display: inline-block;
+  background: linear-gradient(155deg, #ffffff 18%, var(--s-acc2) 56%, var(--s-acc) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+  transform: translate3d(0, 18px, -30px) rotateX(-55deg);
+  opacity: 0;
+  transition:
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.4s ease;
+  transition-delay: calc(var(--ci) * 28ms);
+}
+
+.cx-slide.is-active .cx-ch {
+  transform: translate3d(0, 0, 0) rotateX(0deg);
+  opacity: 1;
+}
+
+.cx-theme-casasol .cx-title-3d {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+#work .cx-copy p {
+  margin: 0 0 20px;
+  max-width: 34em;
+  font-size: clamp(14.5px, 1.15vw, 19px);
+  line-height: 1.58;
+  color: rgba(235, 244, 255, 0.88);
+}
+
+.cx-specs {
+  margin: 0 0 26px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+}
+
+.cx-specs > div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--s-chip);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.cx-specs > div:hover {
+  border-color: var(--s-border);
+  transform: translateY(-3px);
+}
+
+.cx-specs dt {
+  font: 600 9.5px/1.2 "Courier New", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--s-acc2);
+  opacity: 0.82;
+  margin-bottom: 4px;
+}
+
+.cx-specs dd {
+  margin: 0;
+  font: 700 12px/1.3 Manrope, Arial, sans-serif;
+  color: #fff;
+}
+
+.cx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+#work .cx-cta {
+  background: linear-gradient(135deg, #fff 0%, var(--s-acc2) 100%);
+  color: #06101e;
+  box-shadow: 0 12px 34px -8px var(--s-glow);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+#work .cx-cta:hover {
+  background: var(--s-acc);
+  color: #040b16;
+  box-shadow: 0 16px 42px -4px var(--s-glow);
+}
+
+.cx-sub-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 13.5px/1 Manrope, Arial, sans-serif;
+  color: #fff;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.cx-sub-link:hover {
+  color: var(--s-acc2);
+  border-color: var(--s-acc);
+}
+
+/* Right Side — 3D Floating Portal Monolith + Spinning Gyro Rings */
+.cx-portal-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.28;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  perspective: 1400px;
+}
+
+.cx-orb-halo {
+  position: absolute;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--s-glow) 0%, transparent 66%);
+  filter: blur(36px);
+  opacity: 0.72;
+  transform: translateZ(-90px);
+  pointer-events: none;
+  animation: cxHaloPulse 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes cxHaloPulse {
+  from {
+    transform: translateZ(-90px) scale(0.92);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateZ(-90px) scale(1.1);
+    opacity: 0.88;
+  }
+}
+
+/* 3D Orbital Gyro Rings */
+.cx-gyro {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.cx-gyro-1 {
+  width: 96%;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--s-border);
+  box-shadow: 0 0 26px var(--s-glow), inset 0 0 20px var(--s-glow);
+  opacity: 0.6;
+  animation: cxOrbit1 14s linear infinite;
+}
+
+.cx-gyro-2 {
+  width: 108%;
+  aspect-ratio: 1;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  opacity: 0.5;
+  animation: cxOrbit2 20s linear infinite reverse;
+}
+
+.cx-gyro-3 {
+  width: 84%;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-top-color: var(--s-acc);
+  border-right-color: var(--s-acc2);
+  filter: drop-shadow(0 0 14px var(--s-glow));
+  opacity: 0.88;
+  animation: cxOrbit3 9s linear infinite;
+}
+
+@keyframes cxOrbit1 {
+  from {
+    transform: rotateX(70deg) rotateY(-12deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateY(-12deg) rotateZ(360deg);
+  }
+}
+
+@keyframes cxOrbit2 {
+  from {
+    transform: rotateX(58deg) rotateY(22deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(58deg) rotateY(22deg) rotateZ(360deg);
+  }
+}
+
+@keyframes cxOrbit3 {
+  from {
+    transform: rotateX(74deg) rotateY(-6deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(74deg) rotateY(-6deg) rotateZ(360deg);
+  }
+}
+
+/* The Beveled 3D Monolith Card */
+.cx-monolith {
+  position: relative;
+  width: 92%;
+  aspect-ratio: 1.44;
+  transform-style: preserve-3d;
+  will-change: transform;
+  border-radius: 26px;
+}
+
+/* Rotating metallic neon edge sweep */
+.cx-edge-glow {
+  position: absolute;
+  inset: -2.5px;
+  border-radius: 28px;
+  background: conic-gradient(
+    from var(--cx-ang, 0deg),
+    transparent 0deg,
+    var(--s-acc) 55deg,
+    #ffffff 88deg,
+    var(--s-acc2) 125deg,
+    transparent 200deg,
+    var(--s-acc) 290deg,
+    transparent 360deg
+  );
+  filter: blur(1px);
+  opacity: 0.92;
+  animation: cxSpinEdge 5.5s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@property --cx-ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cxSpinEdge {
+  to {
+    --cx-ang: 360deg;
+  }
+}
+
+.cx-media-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #070d1d;
+  box-shadow:
+    0 38px 90px -20px rgba(0, 0, 0, 0.85),
+    0 0 60px -12px var(--s-glow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  z-index: 2;
+  isolation: isolate;
+}
+
+.cx-theme-formrun .cx-media-frame {
+  background: linear-gradient(135deg, #c72003 0%, #f23d07 52%, #7d0c00 100%);
+}
+
+.cx-media-frame img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+  transition: transform 0.2s ease-out;
+}
+
+.cx-theme-formrun .cx-media-frame img {
+  object-fit: cover;
+  object-position: 50% 48%;
+}
+
+.cx-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.cx-hud-corners i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--s-acc2);
+  border-style: solid;
+  z-index: 4;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 8px var(--s-glow));
+}
+.cx-hud-corners i:nth-child(1) {
+  top: 46px;
+  left: 16px;
+  border-width: 2px 0 0 2px;
+}
+.cx-hud-corners i:nth-child(2) {
+  top: 46px;
+  right: 16px;
+  border-width: 2px 2px 0 0;
+}
+.cx-hud-corners i:nth-child(3) {
+  bottom: 42px;
+  left: 16px;
+  border-width: 0 0 2px 2px;
+}
+.cx-hud-corners i:nth-child(4) {
+  bottom: 42px;
+  right: 16px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Browser top micro-chrome inside the 3D monolith */
+.cx-media-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(5, 11, 24, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  z-index: 5;
+  color: #e2eeff;
+}
+
+.cx-media-bar span {
+  display: inline-flex;
+  gap: 5px;
+}
+.cx-media-bar span i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+.cx-media-bar span i:nth-child(2) {
+  background: #ffd166;
+}
+.cx-media-bar span i:nth-child(3) {
+  background: #4ade80;
+}
+.cx-media-bar small {
+  font: 600 10.5px/1 "Courier New", monospace;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.cx-media-bar b {
+  font: 800 9.5px/1 "Courier New", monospace;
+  letter-spacing: 0.12em;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--s-acc);
+  color: #050b16;
+}
+
+.cx-accent-tag {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  z-index: 5;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(5, 11, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  font: 600 10px/1 "Courier New", monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--s-acc2);
+}
+
+/* Floating 3D Satellite Glass Chips */
+.cx-float {
+  position: absolute;
+  z-index: 8;
+  border-radius: 18px;
+  background: var(--s-chip);
+  border: 1px solid var(--s-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 50px -14px rgba(0, 0, 0, 0.78),
+    0 0 28px -8px var(--s-glow);
+  color: #fff;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.cx-float-top {
+  top: -12%;
+  right: -6%;
+  width: 218px;
+  padding: 14px 15px;
+}
+
+.cx-float-interactive {
+  pointer-events: auto;
+  z-index: 25;
+}
+
+.cx-float-bot {
+  bottom: -9%;
+  left: -5%;
+  padding: 10px 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 11.5px/1 Manrope, Arial, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.cx-chip-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 9.5px/1 "Courier New", monospace;
+  letter-spacing: 0.12em;
+  color: var(--s-acc2);
+  margin-bottom: 6px;
+}
+.cx-chip-head i,
+.cx-dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--s-acc);
+  box-shadow: 0 0 10px var(--s-acc);
+  animation: cxPulse 1.8s ease-in-out infinite;
+}
+
+.cx-chip-val {
+  font: 800 20px/1.1 Manrope, Arial, sans-serif;
+  letter-spacing: -0.03em;
+  margin-bottom: 9px;
+}
+.cx-chip-val small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.cx-route-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+.cx-route-line {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: cxDrawPath 3.6s ease-in-out infinite;
+}
+@keyframes cxDrawPath {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -240;
+  }
+}
+
+.cx-sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.cx-sizes button {
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 8px;
+  font: 700 10px/1 "Courier New", monospace;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.cx-sizes button:hover {
+  border-color: #fff;
+  transform: translateY(-1px);
+}
+.cx-sizes button.on {
+  background: var(--s-acc);
+  color: #0d0502;
+  border-color: #fff;
+  box-shadow: 0 0 14px var(--s-glow);
+}
+
+.cx-swatches {
+  display: flex;
+  gap: 8px;
+}
+.cx-swatches i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Bottom Progress Rail */
+#work .cx-marks {
+  position: absolute;
+  bottom: 4.5%;
+  left: 5.5%;
+  right: 5.5%;
+  top: auto;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#work .cx-marks > i {
+  position: relative;
+  height: 4px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+#work .cx-marks > i b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--cx-acc), #fff);
+  box-shadow: 0 0 14px var(--cx-glow);
+  transition: background 0.4s;
+}
+
+.cx-drag-hint {
+  order: -1;
+  font: 700 10px/1 "Courier New", monospace;
+  letter-spacing: 0.14em;
+  color: rgba(226, 240, 255, 0.78);
+  white-space: nowrap;
+  padding-right: 10px;
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 1020px) {
+  .cx-layout {
+    width: 90%;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 56px;
+    align-content: center;
+  }
+  .cx-portal-wrap {
+    order: -1;
+    max-width: 520px;
+    margin: 0 auto;
+    aspect-ratio: 1.48;
+  }
+  .cx-float-top {
+    top: -10%;
+    right: -2%;
+    width: 176px;
+    padding: 10px 12px;
+  }
+  .cx-float-bot {
+    bottom: -8%;
+    left: 0;
+  }
+  .cx-chip-val {
+    font-size: 16px;
+  }
+  #work .cx-copy h2 {
+    font-size: clamp(44px, 9vw, 68px);
+    margin: 10px 0 10px;
+  }
+  #work .cx-copy p {
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  .cx-specs {
+    margin-bottom: 16px;
+  }
+  .cx-jump b {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  #work.cx-work {
+    height: 360svh;
+  }
+  #work .cx-head {
+    top: 3%;
+    left: 4.5%;
+    right: 4.5%;
+    gap: 8px;
+  }
+  .cx-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+  }
+  .cx-jump {
+    display: none;
+  }
+  #work .cx-nav-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+  .cx-layout {
+    width: 91%;
+    gap: 18px;
+    padding-top: 32px;
+    padding-bottom: 26px;
+  }
+  .cx-portal-wrap {
+    max-width: 340px;
+    aspect-ratio: 1.45;
+  }
+  .cx-monolith {
+    width: 96%;
+    border-radius: 18px;
+  }
+  .cx-media-frame {
+    border-radius: 18px;
+  }
+  .cx-edge-glow {
+    border-radius: 20px;
+  }
+  .cx-media-bar {
+    height: 28px;
+    padding: 0 10px;
+  }
+  .cx-media-bar small {
+    font-size: 9px;
+  }
+  .cx-accent-tag {
+    display: none;
+  }
+  .cx-hud-corners {
+    display: none;
+  }
+  .cx-float-top {
+    display: none;
+  }
+  .cx-float-bot {
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%) translateZ(40px) !important;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+  .cx-gyro-2 {
+    display: none;
+  }
+  .cx-ghost {
+    font-size: 32vw;
+    top: 34%;
+  }
+  .cx-eyebrow {
+    font-size: 9.5px;
+    gap: 7px;
+  }
+  .cx-chip-pill {
+    display: none;
+  }
+  #work .cx-copy h2 {
+    font-size: clamp(38px, 11vw, 52px);
+    margin: 8px 0;
+  }
+  #work .cx-copy p {
+    font-size: 13px;
+    line-height: 1.48;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 14px rgba(2, 8, 22, 0.85);
+  }
+  .cx-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .cx-specs > div:last-child {
+    display: none;
+  }
+  .cx-specs > div {
+    padding: 7px 9px;
+    border-radius: 10px;
+  }
+  .cx-specs dt {
+    font-size: 8.5px;
+  }
+  .cx-specs dd {
+    font-size: 11px;
+  }
+  .cx-actions {
+    gap: 10px;
+  }
+  #work .cx-cta {
+    min-height: 42px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+  .cx-sub-link {
+    font-size: 12px;
+  }
+  #work .cx-marks {
+    bottom: 2.5%;
+    left: 4.5%;
+    right: 4.5%;
+  }
+  .cx-drag-hint {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .cx-specs,
+  .cx-float-top {
+    display: none;
+  }
+  .cx-layout {
+    padding-top: 20px;
+    gap: 14px;
+  }
+}
+
+/* Reduced motion & Pause Effects graceful fallback */
+.paused #work.cx-work {
+  height: auto !important;
+}
+.paused #work .cx-hold {
+  position: relative;
+  height: auto;
+  padding: 56px 0 48px;
+}
+.paused .cx-stage {
+  position: relative;
+  display: grid;
+  gap: 56px;
+}
+.paused #work .cx-slide {
+  position: relative;
+  height: auto;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.paused .cx-ch {
+  opacity: 1;
+  transform: none;
+}
+.paused .cx-gyro,
+.paused .cx-edge-glow,
+.paused .cx-grid-floor,
+.paused .cx-orb-halo,
+.paused .cx-route-line,
+.paused .cx-tag-pulse {
+  animation: none !important;
+}
+.paused #work .cx-marks,
+.paused .cx-jump,
+.paused .cx-arrows {
+  display: none;
+}

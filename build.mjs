@@ -34,12 +34,12 @@ const projects = [
   ],
 ];
 const logo =
-  '<a class="brand" href="/"><img src="/certwinx-logo-256.webp" width="54" height="49" alt="">CertWinX</a>';
-const header = `<header class="bar"><div class="wrap">${logo}<nav id="nav"><a href="/services">Services</a><a href="/portfolio">Work</a><a href="/packages">Packages</a><a href="/industries">Industries</a><a href="/about">Studio</a><a href="/lab">Lab</a></nav>${btn("Start a project", "/contact", "top")}<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button></div></header>`;
+  '<a class="brand" href="/" aria-label="CertWinX Home"><img src="/certwinx-logo-256.webp" width="56" height="51" alt="CertWinX"><span class="brand-lockup" aria-hidden="true"><b>CertWin<em>X</em></b><small>Digital Studio</small></span></a>';
+const header = `<header class="bar"><div class="wrap">${logo}<nav id="nav" aria-label="Primary"><a href="/services">Services</a><a href="/portfolio">Work</a><a href="/packages">Packages</a><a href="/industries">Industries</a><a href="/about">Studio</a><a href="/lab">Lab</a></nav><div class="bar-actions">${btn("Start a project", "/contact", "top")}<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button></div></div></header>`;
 const social = `<div class="row"><a href="${wa}">WhatsApp <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline-block;vertical-align:middle"><path d="M5 19L19 5M6 5H19V18"/></svg></a><a href="https://www.instagram.com/certwinx/">Instagram <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline-block;vertical-align:middle"><path d="M5 19L19 5M6 5H19V18"/></svg></a><a href="https://www.linkedin.com/company/certwinx/">LinkedIn <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:inline-block;vertical-align:middle"><path d="M5 19L19 5M6 5H19V18"/></svg></a></div>`;
 const address =
   "7-A Khodiyar Nagar, Near Shivam Gas Agency, Chandlodia, Ahmedabad – 382481, Gujarat, India";
-const footer = `<footer class="dark"><div class="wrap"><div class="row between">${logo}${social}</div><div class="cols"><div><a href="mailto:info@certwinx.com">info@certwinx.com</a><br><a href="tel:+918128931029">+91 81289 31029</a><p>${address}</p></div><div><a href="/solutions">Solutions</a><a href="/products">Software</a><a href="/demos">Interactive demos</a><a href="/ai-tools">Planning tools</a></div><div><a href="/blog">Journal</a><a href="/directory">Directory</a><a href="/cost-calculator">Estimate a project</a><a href="/contact">Contact</a></div></div><div class="row between legal">© CertWinX Private Limited <a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/refund-policy">Refunds</a><button id="motion">Pause motion</button></div></div></footer>`;
+const footer = `<footer class="dark cwx-footer"><div class="cwx-ft-bg" aria-hidden="true"><div class="cwx-ft-grid"></div><div class="cwx-ft-glow"></div></div><div class="wrap"><div class="cwx-ft-cta"><div><span class="cwx-ft-kicker"><i></i>Start something bold</span><h3>Ready to build your <em>next experience?</em></h3></div><div class="row">${btn("Start a project", "/contact", "ice")}${btn("WhatsApp", wa, "outline cwx-ft-wa")}</div></div><div class="row between cwx-ft-brandrow">${logo}${social}</div><div class="cols"><div><h4>Direct Desk</h4><a href="mailto:info@certwinx.com">info@certwinx.com</a><a href="tel:+918128931029">+91 81289 31029</a><p>${address}</p></div><div><h4>Capabilities</h4><a href="/solutions">Solutions</a><a href="/products">Software</a><a href="/demos">Interactive demos</a><a href="/ai-tools">Planning tools</a></div><div><h4>Studio</h4><a href="/blog">Journal</a><a href="/directory">Directory</a><a href="/cost-calculator">Estimate a project</a><a href="/contact">Contact</a></div></div><div class="row between legal"><span>© CertWinX Private Limited</span><div class="row cwx-legal-links"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/refund-policy">Refunds</a><button id="motion">Pause motion</button></div></div></div></footer>`;
 function page(
   path,
   title,
@@ -52,7 +52,7 @@ function page(
   routes.add(path);
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · CertWinX</title><meta name="description" content="${desc.replaceAll('"', "&quot;")}"><link rel="canonical" href="${base + path}"><meta property="og:image" content="${base}/certwinx-logo.png"><meta name="theme-color" content="#070c18"><link rel="icon" href="/favicon.ico"><link rel="preload" as="font" type="font/woff2" crossorigin href="/media/sans.woff2">${old ? '<link rel="stylesheet" href="/assets/index-rIjERJSG.css"><script type="module" src="/assets/index-CHqWihJi.js"></script>' : ""}<link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/lead-popup.css"><script src="/studio.js" defer></script><script src="/lead-popup.js" defer></script>${path === "/" ? '<link rel="stylesheet" href="/cinema.css"><script src="/cinema.js" defer></script>' : ""}</head><body class="${path === "/" ? "cinema" : ""}">${header}<main>${body}</main>${footer}</body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · CertWinX</title><meta name="description" content="${desc.replaceAll('"', "&quot;")}"><link rel="canonical" href="${base + path}"><meta property="og:image" content="${base}/certwinx-logo.png"><meta name="theme-color" content="#070c18"><link rel="icon" href="/favicon.ico"><link rel="preload" as="font" type="font/woff2" crossorigin href="/media/sans.woff2">${old ? '<link rel="stylesheet" href="/assets/index-rIjERJSG.css"><script type="module" src="/assets/index-CHqWihJi.js"></script>' : ""}<link rel="stylesheet" href="/studio.css?v=3"><link rel="stylesheet" href="/lead-popup.css?v=3"><link rel="stylesheet" href="/universe-fx.css?v=1"><script src="/studio.js?v=3" defer></script><script src="/lead-popup.js?v=3" defer></script><script src="/universe-fx.js?v=1" defer></script>${path === "/" ? '<link rel="stylesheet" href="/cinema.css?v=3"><link rel="stylesheet" href="/concepts-3d.css?v=4"><link rel="stylesheet" href="/layers-3d.css?v=3"><link rel="stylesheet" href="/heavy-upgrade.css?v=3"><script src="/cinema.js" defer></script><script src="/concepts-3d.js?v=4" defer></script><script src="/layers-3d.js?v=2" defer></script><script src="/heavy-upgrade.js?v=2" defer></script>' : ""}</head><body class="${path === "/" ? "cinema" : ""}">${header}<main>${body}</main>${footer}</body></html>`,
   );
 }
 function device(i = 0) {
@@ -88,7 +88,106 @@ const work = projects
   )
   .join("");
 const wall = section("Selected concepts", "Try our designs.", work, "paper");
-const story = `<div class="story dark"><div class="pin wrap"><div><div class="label">03　/　From sketch to launch</div><h2>Built in<br><em>layers.</em></h2><div id="steps">${["Map the layout", "Bring in the brand", "Adapt for mobile"].map((t, i) => `<button data-step="${i}">0${i + 1}　 ${t}</button>`).join("")}</div></div><div class="stage"><div class="rig">${device(2)}${phone(true)}</div></div></div></div>`;
+const story = `<section class="story l3d-story dark" id="layers" data-layer-step="0">
+  <div class="pin l3d-pin wrap">
+    <div class="l3d-bg" aria-hidden="true">
+      <div class="l3d-floor"></div>
+      <div class="l3d-orb l3d-orb-a"></div>
+      <div class="l3d-orb l3d-orb-b"></div>
+    </div>
+    <div class="l3d-left">
+      <div class="label l3d-eyebrow">03　/　From sketch to launch</div>
+      <h2>Built in<br><em>layers.</em></h2>
+      <p class="l3d-lead">Watch every website evolve from a precision blueprint into an art-directed, mobile-ready 3D experience.</p>
+      <div id="steps" class="l3d-steps" role="tablist" aria-label="Build process layers">
+        ${[
+          ["Map the layout", "12-column grid, hierarchy & conversion flow before a single pixel.", "BLUEPRINT CAD"],
+          ["Bring in the brand", "Typography, lighting, palette tokens & interactive visual depth.", "DESIGN SYSTEM"],
+          ["Adapt for mobile", "Fluid breakpoints, touch targets & thumb-zone call to actions.", "RESPONSIVE LIVE"],
+        ]
+          .map(
+            ([t, sub, badge], i) =>
+              `<button type="button" data-step="${i}" role="tab" aria-selected="${i === 0}" class="${i === 0 ? "on" : ""}">
+                <span class="l3d-step-top"><span class="l3d-step-num">0${i + 1}</span><strong>${t}</strong><small>${badge}</small></span>
+                <span class="l3d-step-desc">${sub}</span>
+                <span class="l3d-step-bar" aria-hidden="true"><i></i></span>
+              </button>`,
+          )
+          .join("")}
+      </div>
+    </div>
+    <div class="stage l3d-stage" id="l3dStage">
+      <div class="l3d-telemetry" aria-hidden="true"><i></i><span id="l3dPhase">LAYER 01 · BLUEPRINT CAD</span></div>
+      <div class="rig l3d-rig" id="l3dRig">
+        <div class="l3d-tether" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="l3d-plane l3d-wire-plane" aria-hidden="true">
+          <div class="l3d-wire-chrome">
+            <span><i></i><i></i><i></i></span>
+            <small>casa-sol.wireframe · 1440px</small>
+            <b>CAD</b>
+          </div>
+          <div class="l3d-wire-body">
+            <div class="l3d-scanline"></div>
+            <div class="l3d-w-nav"><i></i><span></span><span></span><span></span><b></b></div>
+            <div class="l3d-w-hero">
+              <div class="l3d-w-copy">
+                <i class="l3d-w-kicker"></i>
+                <i class="l3d-w-h1"></i>
+                <i class="l3d-w-h1 short"></i>
+                <i class="l3d-w-p"></i>
+                <i class="l3d-w-p mid"></i>
+                <div class="l3d-w-btns"><b></b><span></span></div>
+              </div>
+              <div class="l3d-w-media"><span>16 : 10 HERO</span></div>
+            </div>
+            <div class="l3d-w-cards"><i></i><i></i><i></i></div>
+            <div class="l3d-w-ruler"><span>12-COL GRID</span><span>88% CONTAINER</span><span>GAP 24PX</span></div>
+          </div>
+        </div>
+        <div class="l3d-plane l3d-brand-plane">
+          <div class="l3d-edge-beam" aria-hidden="true"></div>
+          <div class="l3d-chrome">
+            <span><i></i><i></i><i></i></span>
+            <small>casa-sol.studio</small>
+            <b>UI LIVE</b>
+          </div>
+          <div class="l3d-screen">
+            <img src="/media/2.webp" loading="lazy" alt="Casa Sol branded desktop website preview">
+            <div class="l3d-sheen" aria-hidden="true"></div>
+            <div class="l3d-mini-nav"><b>Casa Sol</b><span>Residences　 Materials　 Contact　 ☰</span></div>
+            <div class="l3d-hero-text">
+              <small>ARCHITECTURE · 03</small>
+              <strong>Casa Sol</strong>
+              <span class="l3d-btn-mock">View homes ↗</span>
+            </div>
+            <div class="l3d-token-chip" aria-hidden="true">
+              <div class="l3d-swatches"><i style="background:#d9b88c"></i><i style="background:#8a5229"></i><i style="background:#1c7c88"></i></div>
+              <span><b>TOKENS</b> Manrope · Georgia</span>
+            </div>
+          </div>
+        </div>
+        <div class="l3d-plane l3d-phone-plane" aria-hidden="true">
+          <div class="l3d-phone-shell">
+            <div class="l3d-notch"></div>
+            <div class="l3d-phone-top"><span>9:41</span><span>5G ▰</span></div>
+            <div class="l3d-phone-head"><b>Casa Sol</b><span>☰</span></div>
+            <img src="/media/2.webp" loading="lazy" alt="">
+            <div class="l3d-phone-card">
+              <small>RESIDENCES · 01 / 03</small>
+              <strong>Pool house</strong>
+              <span>View homes →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="l3d-layer-legend" aria-hidden="true">
+        <span><b>01</b> Wireframe</span>
+        <span><b>02</b> Brand UI</span>
+        <span><b>03</b> Mobile</span>
+      </div>
+    </div>
+  </div>
+</section>`;
 const cards = (a) =>
   '<div class="cards">' +
   a
@@ -150,12 +249,53 @@ const faq = section(
     .join(""),
   "paper",
 );
-const playground = section(
-  "Try the design controls",
-  "One shop, three styles.",
-  `<div class="play"><div><p>Pick an art direction and see how type, colour and composition change the same product page.</p><div class="controls">${["Sport", "Editorial", "Night"].map((v, i) => '<button data-look="' + i + '">' + v + "</button>").join("")}</div></div><div class="product" data-mode="0"><div class="row between"><b>FORM®</b><small>RUNNING　 /　 01</small></div><span>Vector One</span><img src="/media/1.webp" alt="Vector One shoe" loading="lazy"><a href="/portfolio/form-run">Try the shop →</a></div></div>`,
-  "paper",
-);
+const playground = `<section class="block dark hv-play-sec" id="styles" data-hv-look="0">
+  <div class="hv-bg-glow" aria-hidden="true"></div>
+  <div class="hv-bg-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="label hv-eyebrow">Try the design controls</div>
+    <h2>One shop, <em>three styles.</em></h2>
+    <div class="play hv-play">
+      <div class="hv-play-left">
+        <p>Pick an art direction and watch typography, surface lighting, color system and composition transform the same product stage in real time.</p>
+        <div class="controls hv-controls" role="tablist" aria-label="Choose product style">
+          ${[
+            ["Sport", "Bold kinetic orange · Sans", "#ff5a1f"],
+            ["Editorial", "Warm gallery serif · Cream", "#e8c49a"],
+            ["Night", "Cyber outline · Dark obsidian", "#38bdf8"],
+          ]
+            .map(
+              ([v, desc, sw], i) =>
+                `<button type="button" data-look="${i}" role="tab" aria-pressed="${i === 0}" class="${i === 0 ? "active" : ""}">
+                  <i style="background:${sw}" aria-hidden="true"></i>
+                  <span><strong>${v}</strong><small>${desc}</small></span>
+                </button>`,
+            )
+            .join("")}
+        </div>
+        <div class="hv-token-readout" id="hvTokenReadout">
+          <span><b>TYPE</b> Manrope 800</span>
+          <span><b>SURFACE</b> Hyper Orange</span>
+          <span><b>ACCENT</b> #FF5A1F</span>
+        </div>
+      </div>
+      <div class="hv-stage3d" id="hvStage3d">
+        <div class="hv-orbit-arc" aria-hidden="true"></div>
+        <div class="product hv-product" data-mode="0">
+          <div class="hv-edge-ring" aria-hidden="true"></div>
+          <div class="hv-card-inner">
+            <div class="hv-top-row"><b>FORM®</b><small>RUNNING　 /　 01</small></div>
+            <span class="hv-word">Vector One</span>
+            <img src="/media/1.webp" alt="Vector One shoe" loading="lazy">
+            <div class="hv-sheen" aria-hidden="true"></div>
+            <a href="/portfolio/form-run">Try the shop <span>↗</span></a>
+            <div class="hv-price-chip" aria-hidden="true">₹8,900 <small>Demo</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>`;
 const more = section(
   "More to explore",
   "Inside the studio.",

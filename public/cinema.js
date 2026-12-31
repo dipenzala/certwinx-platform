@@ -211,6 +211,10 @@
   }
 
   function renderGallery(s) {
+    if (window.__cxConcepts3D) {
+      window.__cxConcepts3D.update(s, t, x, y, pause);
+      return;
+    }
     let p = s * 2.65 - 0.325;
     active = Math.round(unit(p / 2) * 2);
     slides.forEach((el, i) => {
@@ -224,10 +228,15 @@
       marks[i].classList.toggle("seen", i === active);
     });
   }
-  many(".galleryhead button").forEach(
-    (b, i) =>
+  many(".galleryhead .cx-nav-btn, .galleryhead > div > button:not(.cx-jump-btn)").forEach(
+    (b) =>
       (b.onclick = () => {
-        let dest = (active + (i ? 1 : 2)) % 3;
+        if (window.__cxConcepts3D) {
+          const dir = Number(b.dataset.cxDir || 1);
+          window.__cxConcepts3D.step(dir);
+          return;
+        }
+        let dest = (active + (b.dataset.cxDir === "-1" ? 2 : 1)) % 3;
         window.scrollTo({
           top:
             gallery.offsetTop -

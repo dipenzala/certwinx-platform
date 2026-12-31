@@ -1,0 +1,354 @@
+/* ============================================================================
+   CERTWINX UNIVERSE FX — Global 3D Motion, Cosmic Footer & Mobile Polish
+   ============================================================================ */
+
+/* Global ambient starfield overlay (non-blocking, ultra-lightweight GPU) */
+#cwxStars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+.paused #cwxStars {
+  display: none;
+}
+
+/* Smooth 3D card tilt + luminous hover edge across ALL cards */
+.cards {
+  perspective: 1200px;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease,
+    opacity 0.6s ease;
+  will-change: transform;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(280px circle at var(--x, -200px) var(--y, -200px), rgba(56, 189, 248, 0.22), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card:hover::after {
+  opacity: 1;
+}
+.dark .card {
+  background: linear-gradient(155deg, rgba(14, 28, 62, 0.72) 0%, rgba(7, 14, 32, 0.86) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+}
+.dark .card:hover {
+  border-color: rgba(56, 189, 248, 0.62);
+  box-shadow: 0 30px 72px -20px rgba(0, 140, 255, 0.4), inset 0 0 0 1px rgba(186, 230, 253, 0.12);
+}
+.paper .card {
+  background: linear-gradient(160deg, #ffffff 0%, #eef4ff 100%);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  box-shadow: 0 18px 46px -22px rgba(15, 35, 90, 0.22);
+}
+.paper .card:hover {
+  border-color: rgba(37, 99, 235, 0.48);
+  box-shadow: 0 28px 60px -18px rgba(37, 99, 235, 0.28);
+}
+
+/* Smooth animated dark ambient sheen on section blocks */
+.block.dark {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(28, 94, 255, 0.2), transparent 48%),
+    radial-gradient(ellipse at 82% 82%, rgba(139, 92, 246, 0.16), transparent 48%),
+    #050a18;
+}
+.block.paper {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(56, 189, 248, 0.16), transparent 45%),
+    radial-gradient(ellipse at 12% 90%, rgba(99, 102, 241, 0.1), transparent 45%),
+    #f3f6fc;
+}
+
+/* Upgraded FAQ accordion cards */
+.paper details {
+  border: 1px solid rgba(15, 35, 90, 0.12);
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  background: linear-gradient(145deg, #ffffff, #f2f6ff);
+  box-shadow: 0 10px 28px -18px rgba(15, 35, 90, 0.18);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.paper details:hover,
+.paper details[open] {
+  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow: 0 18px 40px -18px rgba(37, 99, 235, 0.25);
+  transform: translateY(-2px);
+}
+.paper details summary {
+  font-weight: 700;
+  color: #091224;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.paper details summary::after {
+  content: "+";
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+  font: 700 20px/30px Arial, sans-serif;
+  text-align: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.paper details[open] summary::after {
+  content: "−";
+  background: #2563eb;
+  color: #fff;
+  transform: rotate(180deg);
+}
+
+/* Smooth animated shimmer on paper cards & pills on mobile */
+@keyframes cwxMobileSway {
+  0%, 100% { transform: translateY(0px) rotateX(0deg); }
+  50% { transform: translateY(-4px) rotateX(1.5deg); }
+}
+@media (max-width: 760px) {
+  .dark .card.in-view {
+    animation: cwxMobileSway 5.5s ease-in-out infinite;
+  }
+  .dark .card:nth-child(2).in-view { animation-delay: -1.6s; }
+  .dark .card:nth-child(3).in-view { animation-delay: -3.2s; }
+  .paper details {
+    padding: 15px 17px;
+  }
+}
+
+/* Scroll-linked 3D entrance choreography */
+.rise.waiting {
+  opacity: 0;
+  transform: translate3d(0, 32px, -30px) rotateX(8deg) scale(0.97);
+}
+.rise {
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+/* ==========================================================================
+   LUXURY COSMIC COMMAND FOOTER — Zero overlap with #cwx-fab
+   ========================================================================== */
+footer.cwx-footer {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(56px, 6vw, 96px) 0 118px;
+  background: radial-gradient(ellipse at 50% 0%, #0d2357 0%, #050a18 58%, #02050d 100%);
+  border-top: 1px solid rgba(100, 216, 255, 0.24);
+  isolation: isolate;
+}
+footer.cwx-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, #3b82f6, #a855f7, transparent);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.75);
+  z-index: 2;
+}
+.cwx-ft-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.cwx-ft-grid {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  bottom: -24%;
+  height: 62%;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+  background-size: 58px 58px;
+  transform: perspective(650px) rotateX(74deg);
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.75), transparent 72%);
+  animation: cwxFtGrid 16s linear infinite;
+}
+@keyframes cwxFtGrid {
+  from { background-position: 0 0; }
+  to { background-position: 0 174px; }
+}
+.cwx-ft-glow {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  translate: -50% 0;
+  width: min(76vw, 900px);
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 140, 255, 0.25), transparent 65%);
+  filter: blur(50px);
+}
+
+.cwx-ft-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 40px);
+  margin-bottom: 52px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(16, 38, 86, 0.72), rgba(7, 16, 38, 0.88));
+  border: 1px solid rgba(100, 216, 255, 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.82), 0 0 42px -16px rgba(0, 168, 255, 0.4);
+}
+.cwx-ft-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 10.5px/1 "Courier New", monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7eeeff;
+  margin-bottom: 10px;
+}
+.cwx-ft-kicker i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+.cwx-ft-cta h3 {
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.cwx-ft-cta h3 em {
+  background: linear-gradient(110deg, #e0f7ff, #38bdf8 52%, #a78bfa);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.cwx-ft-wa {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #a7f3d0;
+}
+.cwx-ft-wa:hover {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #6ee7b7;
+  color: #fff;
+}
+
+.cwx-ft-brandrow {
+  gap: 20px;
+  padding-bottom: 10px;
+}
+.cwx-ft-brandrow .row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 210, 255, 0.22);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.cwx-ft-brandrow .row a:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  color: #fff;
+}
+
+footer.cwx-footer .cols {
+  margin: 42px 0 40px;
+}
+footer.cwx-footer .cols h4 {
+  font: 700 10.5px/1 "Courier New", monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #7eeeff;
+  margin: 0 0 16px;
+}
+footer.cwx-footer .cols a {
+  color: rgba(226, 236, 252, 0.86);
+  transition: color 0.2s ease, transform 0.2s ease;
+  width: fit-content;
+}
+footer.cwx-footer .cols a:hover {
+  color: #fff;
+  transform: translateX(4px);
+}
+
+footer.cwx-footer .legal {
+  border-top: 1px solid rgba(148, 210, 255, 0.16);
+  padding-top: 26px;
+  gap: 16px;
+}
+.cwx-legal-links {
+  gap: 20px;
+}
+footer.cwx-footer #motion {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 210, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d8ebff;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+footer.cwx-footer #motion:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+}
+
+@media (max-width: 760px) {
+  footer.cwx-footer {
+    padding-bottom: 132px;
+  }
+  .cwx-ft-cta {
+    padding: 20px;
+    margin-bottom: 36px;
+  }
+  .cwx-legal-links {
+    gap: 12px;
+  }
+}
+
+.paused .cwx-ft-grid,
+.paused .dark .card.in-view {
+  animation: none !important;
+}
