@@ -130,8 +130,7 @@
   padding: 14px 16px 13px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(8, 18, 40, 0.56);
-  backdrop-filter: blur(12px);
+  background: rgba(8, 18, 40, 0.84);
   text-align: left;
   color: rgba(214, 228, 250, 0.68);
   overflow: hidden;
@@ -229,9 +228,8 @@
   gap: 8px;
   padding: 7px 13px;
   border-radius: 999px;
-  background: rgba(6, 18, 42, 0.82);
+  background: rgba(6, 18, 42, 0.92);
   border: 1px solid rgba(100, 216, 255, 0.42);
-  backdrop-filter: blur(12px);
   font: 700 10px/1 "Courier New", monospace;
   letter-spacing: 0.12em;
   color: #bfefff;
@@ -297,12 +295,11 @@
   background:
     repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0 1px, transparent 1px 4.5cqw),
     repeating-linear-gradient(rgba(56, 189, 248, 0.1) 0 1px, transparent 1px 4.5cqw),
-    linear-gradient(145deg, rgba(4, 22, 52, 0.92), rgba(7, 16, 38, 0.94));
+    linear-gradient(145deg, rgba(4, 22, 52, 0.95), rgba(7, 16, 38, 0.97));
   box-shadow:
     0 24px 70px -18px rgba(0, 140, 255, 0.5),
     inset 0 0 40px rgba(0, 180, 255, 0.12);
   overflow: hidden;
-  backdrop-filter: blur(10px);
 }
 
 .l3d-wire-chrome {
@@ -619,9 +616,8 @@
   bottom: auto;
   padding: 1.25cqw 1.6cqw;
   border-radius: 1.4cqw;
-  background: rgba(8, 14, 28, 0.8);
+  background: rgba(8, 14, 28, 0.92);
   border: 1px solid rgba(255, 224, 166, 0.48);
-  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   gap: 0.7cqw;
@@ -744,9 +740,8 @@
   margin-inline: 1.2cqw;
   padding: 1.8cqw;
   border-radius: 1.8cqw;
-  background: rgba(8, 12, 22, 0.78);
+  background: rgba(8, 12, 22, 0.9);
   border: 1px solid rgba(255, 224, 166, 0.36);
-  backdrop-filter: blur(12px);
 }
 .l3d-phone-card small {
   display: block;

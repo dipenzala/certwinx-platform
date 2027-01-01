@@ -8,7 +8,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: 84px;
 }
 body {
@@ -90,10 +90,8 @@ nav,
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(180deg, rgba(3, 8, 22, 0.88) 0%, rgba(4, 10, 26, 0.72) 100%);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border-bottom: 1px solid rgba(148, 197, 255, 0.1);
+  background: linear-gradient(180deg, rgba(3, 8, 22, 0.96) 0%, rgba(4, 10, 26, 0.9) 100%);
+  border-bottom: 1px solid rgba(148, 197, 255, 0.14);
   box-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.85);
 }
 .bar::after {

@@ -3,13 +3,8 @@
    01 One shop, three styles · 05 Made of code · 06 Find your focus · Outro
    ============================================================================ */
 
-@property --hv-ang {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
 @keyframes hvSpin {
-  to { --hv-ang: 360deg; }
+  to { transform: rotate(360deg); }
 }
 @keyframes hvGrid {
   from { transform: perspective(680px) rotateX(72deg) translate3d(0, 0, 0); }
@@ -229,8 +224,15 @@
   position: absolute;
   inset: -2.5px;
   border-radius: 30px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.hv-edge-ring::before {
+  content: "";
+  position: absolute;
+  inset: -65%;
   background: conic-gradient(
-    from var(--hv-ang, 0deg),
     transparent 0deg,
     var(--hv-acc) 70deg,
     #ffffff 105deg,
@@ -239,9 +241,8 @@
     var(--hv-acc) 310deg,
     transparent 360deg
   );
+  will-change: transform;
   animation: hvSpin 5.5s linear infinite;
-  filter: blur(0.6px);
-  z-index: 0;
 }
 .hv-card-inner {
   position: relative;
@@ -537,9 +538,8 @@ html::-webkit-scrollbar-thumb {
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(6, 16, 36, 0.74);
+  background: rgba(6, 16, 36, 0.88);
   border: 1px solid rgba(148, 210, 255, 0.34);
-  backdrop-filter: blur(12px);
   font: 700 9.5px/1 "Courier New", monospace;
   letter-spacing: 0.12em;
   color: var(--m-acc2);
@@ -693,10 +693,8 @@ html::-webkit-scrollbar-thumb {
   z-index: 8;
   padding: 7px 9px;
   border-radius: 999px;
-  background: rgba(6, 14, 34, 0.72);
+  background: rgba(6, 14, 34, 0.88);
   border: 1px solid rgba(148, 210, 255, 0.28);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.78);
 }
 .hv-orbit-nav button {

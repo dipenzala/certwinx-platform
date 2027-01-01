@@ -194,7 +194,7 @@
         float v = 0.0;
         float a = 0.5;
         mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 3; i++) {
           v += a * noise(p);
           p = rot * p * 2.02;
           a *= 0.5;
@@ -402,7 +402,7 @@
     w = hold.clientWidth || window.innerWidth;
     h = hold.clientHeight || window.innerHeight;
     if (!hasGL || !canvas) return;
-    const dpr = Math.min(window.innerWidth < 768 ? 1.0 : 1.15, window.devicePixelRatio || 1);
+    const dpr = Math.min(window.innerWidth < 768 ? 0.72 : 0.85, window.devicePixelRatio || 1);
     const rw = Math.max(1, Math.round(w * dpr));
     const rh = Math.max(1, Math.round(h * dpr));
     if (canvas.width !== rw || canvas.height !== rh) {

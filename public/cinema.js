@@ -86,7 +86,7 @@
   function resize() {
     w = portal.clientWidth;
     h = portal.firstElementChild.clientHeight;
-    noise.width = Math.min(w, 1660);
+    noise.width = Math.min(w, w < 760 ? 720 : 1280);
     noise.height = Math.round((noise.width * h) / w);
     ctx.setTransform(noise.width / w, 0, 0, noise.height / h, 0, 0);
     measureLayout();
@@ -163,13 +163,13 @@
       spin = range(s, 0.51, 0.77),
       sin = Math.sin(t * 1.4);
     const base = m ? 50 : 70;
-    wall.style.transform = `scale(${1.11 + 0.025 * Math.sin(t * 0.5) + zoom * 0.25}) translate(${-x * 4 + sin}%,${-y * 4 + Math.sin(t * 0.78)}%)`;
+    wall.style.transform = `scale(${1.11 + 0.025 * Math.sin(t * 0.5) + zoom * 0.25}) translate3d(${-x * 4 + sin}%,${-y * 4 + Math.sin(t * 0.78)}%,0)`;
     wall.style.opacity = 1 - 0.83 * stack - 0.24 * morph;
-    one(".gridplane").style.opacity = stack;
-    reveal(one(".bill"), 1 - away);
-    reveal(one(".skinswitch"), 1 - range(s, 0, 0.1));
-    reveal(one(".one"), range(s, 0.22, 0.33) - range(s, 0.48, 0.58));
-    reveal(one(".two"), range(s, 0.68, 0.86));
+    if (gridPlaneEl) gridPlaneEl.style.opacity = stack;
+    if (billEl) reveal(billEl, 1 - away);
+    if (skinSwitchEl) reveal(skinSwitchEl, 1 - range(s, 0, 0.1));
+    if (oneNoteEl) reveal(oneNoteEl, range(s, 0.22, 0.33) - range(s, 0.48, 0.58));
+    if (twoNoteEl) reveal(twoNoteEl, range(s, 0.68, 0.86));
     machine.style.left =
       base +
       (m
@@ -178,7 +178,7 @@
       "%";
     machine.style.top =
       (m ? 60 - 10 * zoom - 5 * stack + 4 * morph : 39 + 10 * away) + "%";
-    laptop.style.transform = `translateY(${sin * 1.2}%) rotateX(${-2 + 3 * away - y * 6}deg) rotateY(${-19 + 19 * away - 48 * stack + 360 * spin + x * 13 - 11 * morph}deg) rotateZ(${-5 + 5 * away + 4 * stack + 5 * morph}deg) scale(${1 + (m ? 0.07 : 0.23) * zoom - (m ? 0.12 : 0.16) * stack + (m ? 0.23 : 0) * morph})`;
+    laptop.style.transform = `translate3d(0,${sin * 1.2}%,0) rotateX(${-2 + 3 * away - y * 6}deg) rotateY(${-19 + 19 * away - 48 * stack + 360 * spin + x * 13 - 11 * morph}deg) rotateZ(${-5 + 5 * away + 4 * stack + 5 * morph}deg) scale(${1 + (m ? 0.07 : 0.23) * zoom - (m ? 0.12 : 0.16) * stack + (m ? 0.23 : 0) * morph})`;
     deck.style.transform = "rotateX(" + (81 + 15 * away) + "deg)";
     deck.style.opacity = 1 - range(s, 0, 0.14);
     lid.style.width = 100 - 59 * morph + "%";
@@ -186,11 +186,11 @@
     lid.classList.toggle("narrow", morph > 0.63);
     face.style.transform = "translateZ(" + (0.25 + stack * 5) + "cqw)";
     face.style.opacity = 1 - 0.35 * stack;
-    panes.forEach((el, i) => {
-      el.style.transform = `translateZ(${[-57, -27, 48][i] * stack}cqw)`;
-      el.style.opacity = stack;
-    });
-    one(".timeline b").style.transform = "scaleX(" + (0.05 + 0.95 * s) + ")";
+    for (let i = 0; i < panes.length; i++) {
+      panes[i].style.transform = `translateZ(${[-57, -27, 48][i] * stack}cqw)`;
+      panes[i].style.opacity = stack;
+    }
+    if (timelineBarEl) timelineBarEl.style.transform = "scaleX(" + (0.05 + 0.95 * s) + ")";
     lights(s);
     const gate = range(s, 0.485, 0.59) - range(s, 0.68, 0.79);
     if (gate > 0) {
@@ -251,20 +251,23 @@
   function product(s) {
     const v = range(s, 0.22, 0.72),
       m = w < 761 && innerHeight > 520;
-    one(".headset").style.transform =
-      `translate(${m ? 0 : 35 * v}%,${m ? -48 * v : 0}%) rotate(${-27 + v * 46 + Math.sin(t) * 3 + x * 6}deg) scale(${0.89 + 0.16 * Math.sin(s * Math.PI)})`;
-    one(".echo").style.transform = "scale(" + (1 + v * 1.6) + ")";
-    one(".echo").style.opacity = 1 - v;
-    reveal(one(".prodtext"), v);
-    Array.from(wave.children).forEach(
-      (a, i) =>
-        (a.style.transform =
-          "scaleY(" +
-          (0.08 +
-            0.85 *
-              Math.abs(Math.cos(i * 0.13 + t) * Math.sin(i * 0.81 - t * 3))) +
-          ")"),
-    );
+    if (headsetEl) {
+      headsetEl.style.transform =
+        `translate3d(${m ? 0 : 35 * v}%,${m ? -48 * v : 0}%,0) rotate(${-27 + v * 46 + Math.sin(t) * 3 + x * 6}deg) scale(${0.89 + 0.16 * Math.sin(s * Math.PI)})`;
+    }
+    if (echoEl) {
+      echoEl.style.transform = "scale(" + (1 + v * 1.6) + ")";
+      echoEl.style.opacity = 1 - v;
+    }
+    if (prodTextEl) reveal(prodTextEl, v);
+    for (let i = 0; i < waveKids.length; i++) {
+      waveKids[i].style.transform =
+        "scaleY(" +
+        (0.08 +
+          0.85 *
+            Math.abs(Math.cos(i * 0.13 + t) * Math.sin(i * 0.81 - t * 3))) +
+        ")";
+    }
   }
   const orbit = one("#orbit"),
     tiles = many(".exhibit"),
@@ -492,6 +495,7 @@
   );
   addEventListener("scroll", wake, { passive: true });
   addEventListener("resize", resize);
+  addEventListener("load", measureLayout);
   document.addEventListener("visibilitychange", wake);
 
   const tour = one("#tour"),
