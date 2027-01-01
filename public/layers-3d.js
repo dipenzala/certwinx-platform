@@ -38,24 +38,33 @@
   let raf = 0;
   let visible = false;
 
+  let storyTop = 0;
+  let storyTravel = 1;
+  let headH = 76;
+  function measureStory() {
+    headH = headBar ? headBar.offsetHeight : 76;
+    storyTop = story.offsetTop;
+    storyTravel = Math.max(1, story.offsetHeight - (window.innerHeight - headH));
+  }
+  measureStory();
+
   function renderFrame(now) {
     raf = 0;
     const paused = document.documentElement.classList.contains("paused");
     if (paused) return;
 
-    const dt = Math.min(50, now - last) * 0.001;
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) * 0.001));
     last = now;
     clock += dt;
 
-    // Sample scroll progress inside .l3d-story
-    const r = story.getBoundingClientRect();
-    const h = headBar ? headBar.offsetHeight : 76;
-    const travel = Math.max(1, r.height - (window.innerHeight - h));
-    progress = window.innerHeight <= 540 ? 1 : clamp01((h - r.top) / travel);
+    // Sample scroll progress using cached layout metrics (zero forced reflow per 120Hz frame)
+    progress = window.innerHeight <= 540 ? 1 : clamp01((headH - (storyTop - window.scrollY)) / storyTravel);
 
-    curP = lerp(curP, progress, 0.14);
-    mx = lerp(mx, tx, 0.1);
-    my = lerp(my, ty, 0.1);
+    const kP = 1 - Math.exp(-9.0 * dt);
+    const kM = 1 - Math.exp(-6.3 * dt);
+    curP = lerp(curP, progress, kP);
+    mx = lerp(mx, tx, kM);
+    my = lerp(my, ty, kM);
 
     const p = curP;
     const isMobile = window.innerWidth <= 1000;
@@ -168,6 +177,9 @@
   }
 
   window.addEventListener("scroll", wake, { passive: true });
-  window.addEventListener("resize", wake);
+  window.addEventListener("resize", () => {
+    measureStory();
+    wake();
+  });
   document.addEventListener("visibilitychange", wake);
 })();

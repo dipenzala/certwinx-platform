@@ -383,11 +383,26 @@
 
   const hasGL = initWebGL();
 
+  // Cache per-slide DOM refs once (eliminates 2,000+ querySelector calls/sec at 120Hz)
+  const slideRefs = slides.map((el) => ({
+    el,
+    copyEl: el.querySelector(".cx-copy"),
+    ghostEl: el.querySelector(".cx-ghost"),
+    mono: el.querySelector(".cx-monolith"),
+    img: el.querySelector(".cx-media-frame img"),
+    sheen: el.querySelector(".cx-sheen"),
+    fTop: el.querySelector(".cx-float-top"),
+    fBot: el.querySelector(".cx-float-bot"),
+    isInteractiveTop: !!el.querySelector(".cx-float-top.cx-float-interactive"),
+  }));
+  const markFills = markItems.map((m) => m.querySelector("b"));
+  let lastT = 0;
+
   function resizeGL() {
     w = hold.clientWidth || window.innerWidth;
     h = hold.clientHeight || window.innerHeight;
     if (!hasGL || !canvas) return;
-    const dpr = Math.min(window.innerWidth < 768 ? 1.0 : 1.45, window.devicePixelRatio || 1);
+    const dpr = Math.min(window.innerWidth < 768 ? 1.0 : 1.15, window.devicePixelRatio || 1);
     const rw = Math.max(1, Math.round(w * dpr));
     const rh = Math.max(1, Math.round(h * dpr));
     if (canvas.width !== rw || canvas.height !== rh) {
@@ -508,7 +523,8 @@
 
     const isMobile = window.innerWidth <= 820;
 
-    slides.forEach((el, i) => {
+    slideRefs.forEach((ref, i) => {
+      const { el, copyEl, ghostEl, mono, img, sheen, fTop, fBot, isInteractiveTop } = ref;
       const d = i - pos; // negative = already passed, 0 = front, positive = incoming
       const ad = Math.abs(d);
       const isCurrent = i === activeIdx;
@@ -542,8 +558,6 @@
       el.inert = !isCurrent;
 
       // Fade copy sharply so outgoing headlines never ghost behind incoming ones
-      const copyEl = el.querySelector(".cx-copy");
-      const ghostEl = el.querySelector(".cx-ghost");
       if (copyEl) {
         copyEl.style.opacity = String(copyVis);
         copyEl.style.visibility = copyVis > 0.02 ? "visible" : "hidden";
@@ -552,13 +566,9 @@
         ghostEl.style.opacity = String(copyVis * 0.9);
       }
 
-      // Inner 3D monolith interactive parallax & gyro tilt
-      const mono = el.querySelector(".cx-monolith");
-      const ghost = el.querySelector(".cx-ghost");
-      const img = el.querySelector(".cx-media-frame img");
-      const sheen = el.querySelector(".cx-sheen");
-      const fTop = el.querySelector(".cx-float-top");
-      const fBot = el.querySelector(".cx-float-bot");
+      // Skip heavy inner updates for completely hidden slides
+      if (vis <= 0.015) return;
+
       const bob = Math.sin(tNow * 1.2 + i * 1.7);
 
       if (mono) {
@@ -566,8 +576,8 @@
         const tiltX = 4 - py * (isMobile ? 6 : 16) + bob * 1.6;
         mono.style.transform = `translate3d(${px * 12}px, ${bob * 8 + py * 10}px, ${ad < 0.4 ? 36 : -40}px) rotateY(${tiltY}deg) rotateX(${tiltX}deg)`;
       }
-      if (ghost) {
-        ghost.style.transform = `translate3d(${-px * 52 + d * 120}px, ${-py * 24 + bob * -6}px, -110px) rotateZ(${d * -4}deg)`;
+      if (ghostEl) {
+        ghostEl.style.transform = `translate3d(${-px * 52 + d * 120}px, ${-py * 24 + bob * -6}px, -110px) rotateZ(${d * -4}deg)`;
       }
       if (img) {
         const zoom = 1.08 + Math.max(0, 0.06 * Math.sin(tNow * 0.6 + i)) + (1 - Math.min(1, ad)) * 0.02;
@@ -579,7 +589,7 @@
         sheen.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(255,255,255,0.28), rgba(255,255,255,0.06) 28%, transparent 56%)`;
       }
       if (fTop) {
-        if (fTop.classList.contains("cx-float-interactive")) {
+        if (isInteractiveTop) {
           // Keep interactive size picker rock-steady under cursor so clicks always land accurately
           fTop.style.transform = `translate3d(0px, ${-bob * 4}px, 12px)`;
         } else {
@@ -614,14 +624,19 @@
       return;
     }
 
+    const dt = Math.min(0.05, Math.max(0.001, t - lastT || 0.0083));
+    lastT = t;
+    const kPtr = 1 - Math.exp(-7.6 * dt);
+    const kSlide = 1 - Math.exp(-16.0 * dt);
+
     targetPx = x;
     targetPy = y;
-    px = lerp(px, targetPx, 0.12);
-    py = lerp(py, targetPy, 0.12);
+    px = lerp(px, targetPx, kPtr);
+    py = lerp(py, targetPy, kPtr);
 
-    // Smooth continuous slide position 0..2 from scroll progress
+    // Smooth continuous slide position 0..2 from scroll progress (120Hz frame-rate independent)
     const targetPos = clamp01(s) * (slides.length - 1);
-    currentMix = lerp(currentMix, targetPos, 0.24);
+    currentMix = lerp(currentMix, targetPos, kSlide);
     if (Math.abs(currentMix - targetPos) < 0.004) currentMix = targetPos;
     const active = Math.min(slides.length - 1, Math.max(0, Math.round(targetPos)));
 

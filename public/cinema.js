@@ -89,6 +89,7 @@
     noise.width = Math.min(w, 1660);
     noise.height = Math.round((noise.width * h) / w);
     ctx.setTransform(noise.width / w, 0, 0, noise.height / h, 0, 0);
+    measureLayout();
     wake();
   }
   function lights(s) {
@@ -363,35 +364,59 @@
       }),
   );
   refreshBrief();
+  // Cache DOM refs & layout metrics once per resize (eliminates 120Hz layout thrashing)
+  const trackBar = one(".track i"),
+    lastWorldEl = one(".lastworld"),
+    finishEl = one(".finish"),
+    billEl = one(".bill"),
+    gridPlaneEl = one(".gridplane"),
+    oneNoteEl = one(".one"),
+    twoNoteEl = one(".two"),
+    skinSwitchEl = one(".skinswitch"),
+    timelineBarEl = one(".timeline b"),
+    headsetEl = one(".headset"),
+    echoEl = one(".echo"),
+    prodTextEl = one(".prodtext"),
+    waveKids = Array.from(wave.children);
+  let scrollMax = 1,
+    headH = 76,
+    sceneMeta = [];
+  function measureLayout() {
+    headH = head.offsetHeight || 76;
+    scrollMax = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    sceneMeta = scenes.map((el) => ({
+      el,
+      id: el.id,
+      top: el.offsetTop,
+      travel: Math.max(1, el.offsetHeight - (el.firstElementChild?.offsetHeight || innerHeight)),
+      height: el.offsetHeight,
+    }));
+  }
   function tick(now) {
     raf = 0;
     if (document.hidden) return;
-    if (!dirty && now - last < (w < 760 ? 30 : 16)) {
-      raf = requestAnimationFrame(tick);
-      return;
-    }
-    if (!pause) t += Math.min(60, now - last) * 0.001;
+    const rawDt = Math.min(50, Math.max(1, now - last));
+    const dt = rawDt * 0.001;
+    if (!pause) t += dt;
     last = now;
     dirty = false;
-    x += (tx - x) * 0.11;
-    y += (ty - y) * 0.11;
-    const top = head.offsetHeight;
-    one(".track i").style.transform =
-      "scaleX(" +
-      unit(scrollY / (document.documentElement.scrollHeight - innerHeight)) +
-      ")";
+    // Frame-rate-independent exponential damping (identical feel across 60/120/144/240Hz)
+    const kPtr = 1 - Math.exp(-7.0 * dt);
+    x += (tx - x) * kPtr;
+    y += (ty - y) * kPtr;
+    const sy = scrollY;
+    const vh = innerHeight;
+    if (trackBar) {
+      trackBar.style.transform = "scaleX(" + unit(sy / scrollMax) + ")";
+    }
     let live = false;
-    scenes.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top >= innerHeight || rect.bottom < top) return;
+    for (let m = 0; m < sceneMeta.length; m++) {
+      const sm = sceneMeta[m];
+      const topRel = sm.top - sy;
+      if (topRel >= vh || topRel + sm.height < headH) continue;
       live = true;
-      let s = pause
-        ? 0
-        : unit(
-            (top - rect.top) /
-              Math.max(1, rect.height - el.firstElementChild.offsetHeight),
-          );
-      switch (el.id) {
+      const s = pause ? 0 : unit((headH - topRel) / sm.travel);
+      switch (sm.id) {
         case "portal":
           renderPortal(s);
           break;
@@ -409,23 +434,30 @@
           else art.style.transform = "rotate(" + (t * 10 + s * 180) + "deg)";
           break;
         case "outro":
-          one(".lastworld").style.transform =
-            "scale(" +
-            (1.05 +
-              (pause ? 0 : 1 - range(s, 0, 0.82)) * 1.8 +
-              0.02 * Math.sin(t)) +
-            ")";
-          one(".finish").style.opacity = pause
-            ? 1
-            : 0.3 + 0.7 * range(s, 0.08, 0.65);
+          if (lastWorldEl) {
+            lastWorldEl.style.transform =
+              "scale(" +
+              (1.05 +
+                (pause ? 0 : 1 - range(s, 0, 0.82)) * 1.8 +
+                0.02 * Math.sin(t)) +
+              ")";
+          }
+          if (finishEl) {
+            finishEl.style.opacity = pause
+              ? 1
+              : 0.3 + 0.7 * range(s, 0.08, 0.65);
+          }
           break;
       }
-    });
+    }
     if (live && !pause) raf = requestAnimationFrame(tick);
   }
   function wake() {
     dirty = true;
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
   }
   function mode() {
     pause = document.documentElement.classList.contains("paused");

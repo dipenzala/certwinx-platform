@@ -10,8 +10,8 @@
   height: 100%;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.42;
-  mix-blend-mode: screen;
+  opacity: 0.45;
+  will-change: contents;
 }
 .paused #cwxStars {
   display: none;
@@ -46,10 +46,8 @@
   opacity: 1;
 }
 .dark .card {
-  background: linear-gradient(155deg, rgba(14, 28, 62, 0.72) 0%, rgba(7, 14, 32, 0.86) 100%);
+  background: linear-gradient(155deg, rgba(14, 28, 62, 0.84) 0%, rgba(7, 14, 32, 0.92) 100%);
   border: 1px solid rgba(125, 211, 252, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
 }
 .dark .card:hover {
@@ -197,11 +195,12 @@ footer.cwx-footer::before {
   background-size: 58px 58px;
   transform: perspective(650px) rotateX(74deg);
   mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.75), transparent 72%);
-  animation: cwxFtGrid 16s linear infinite;
+  will-change: transform;
+  animation: cwxFtGrid 5.2s linear infinite;
 }
 @keyframes cwxFtGrid {
-  from { background-position: 0 0; }
-  to { background-position: 0 174px; }
+  from { transform: perspective(650px) rotateX(74deg) translate3d(0, 0, 0); }
+  to { transform: perspective(650px) rotateX(74deg) translate3d(0, 58px, 0); }
 }
 .cwx-ft-glow {
   position: absolute;
@@ -210,8 +209,7 @@ footer.cwx-footer::before {
   translate: -50% 0;
   width: min(76vw, 900px);
   height: 360px;
-  background: radial-gradient(circle, rgba(0, 140, 255, 0.25), transparent 65%);
-  filter: blur(50px);
+  background: radial-gradient(circle, rgba(0, 140, 255, 0.25), transparent 70%);
 }
 
 .cwx-ft-cta {

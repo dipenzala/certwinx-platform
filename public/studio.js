@@ -163,11 +163,13 @@ if (c) {
     frame = 0;
     if (!visible || document.hidden) return;
     if (!paused) frame = requestAnimationFrame(paint);
-    if (now - last < (w < 760 ? 32 : 16) && !paused) return;
-    phase += Math.min(50, now - last) * 0.00056;
+    const rawDt = last ? Math.min(50, Math.max(1, now - last)) : 16;
+    const dt = rawDt * 0.001;
+    phase += dt * 0.56;
     last = now;
-    x += (tx - x) * 0.09;
-    y += (ty - y) * 0.09;
+    const kPtr = 1 - Math.exp(-5.7 * dt);
+    x += (tx - x) * kPtr;
+    y += (ty - y) * kPtr;
     if (stage)
       stage.style.transform = paused
         ? "none"

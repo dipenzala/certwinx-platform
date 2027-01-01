@@ -77,9 +77,8 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 74% 46%, var(--cx-glow), transparent 36%),
-    radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 44%);
-  filter: blur(48px);
+    radial-gradient(circle at 74% 46%, var(--cx-glow), transparent 44%),
+    radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 50%);
   opacity: 0.72;
   transition: background 0.7s ease;
   will-change: transform;
@@ -100,15 +99,16 @@
   transform: perspective(700px) rotateX(74deg);
   mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.65), transparent 72%);
   opacity: 0.3;
-  animation: cxGridScroll 14s linear infinite;
+  will-change: transform;
+  animation: cxGridScroll 3.5s linear infinite;
 }
 
 @keyframes cxGridScroll {
   from {
-    background-position: 0 0;
+    transform: perspective(700px) rotateX(74deg) translate3d(0, 0, 0);
   }
   to {
-    background-position: 0 224px;
+    transform: perspective(700px) rotateX(74deg) translate3d(0, 56px, 0);
   }
 }
 
@@ -495,14 +495,14 @@
 
 .cx-orb-halo {
   position: absolute;
-  width: 82%;
+  width: 86%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--s-glow) 0%, transparent 66%);
-  filter: blur(36px);
-  opacity: 0.72;
+  background: radial-gradient(circle, var(--s-glow) 0%, transparent 70%);
+  opacity: 0.68;
   transform: translateZ(-90px);
   pointer-events: none;
+  will-change: transform, opacity;
   animation: cxHaloPulse 4.5s ease-in-out infinite alternate;
 }
 
@@ -650,7 +650,6 @@
   object-fit: cover;
   display: block;
   will-change: transform;
-  transition: transform 0.2s ease-out;
 }
 
 .cx-theme-formrun .cx-media-frame img {
